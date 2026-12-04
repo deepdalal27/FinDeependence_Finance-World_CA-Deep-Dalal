@@ -1,6 +1,6 @@
 {
  "source": "https://www.ipopremium.in/",
- "updated": "2026-12-04T10:47:07+00:00",
+ "updated": "2026-12-04T19:29:18+00:00",
  "ipos": [
   {
    "src": 1472,
@@ -86,8 +86,8 @@
    "priceLow": 123.0,
    "priceHigh": 130.0,
    "lot": 115,
-   "gmp": 136.0,
-   "gmpPct": 104.62,
+   "gmp": 134.0,
+   "gmpPct": 103.08,
    "issueCr": 1494.05,
    "open": "2026-12-09",
    "close": "2026-12-11",
@@ -124,8 +124,8 @@
    "priceLow": 211.0,
    "priceHigh": 222.0,
    "lot": 67,
-   "gmp": 235.0,
-   "gmpPct": 105.86,
+   "gmp": 232.0,
+   "gmpPct": 104.5,
    "issueCr": 975.0,
    "open": "2026-12-08",
    "close": "2026-12-10",
@@ -143,8 +143,8 @@
    "priceLow": 225.0,
    "priceHigh": 240.0,
    "lot": 60,
-   "gmp": 267.0,
-   "gmpPct": 111.25,
+   "gmp": 270.0,
+   "gmpPct": 112.5,
    "issueCr": 153.24,
    "open": "2026-12-08",
    "close": "2026-12-10",
@@ -181,8 +181,8 @@
    "priceLow": 142.0,
    "priceHigh": 152.0,
    "lot": 98,
-   "gmp": 173.0,
-   "gmpPct": 113.82,
+   "gmp": 168.0,
+   "gmpPct": 110.53,
    "issueCr": 281.2,
    "open": "2026-12-07",
    "close": "2026-12-09",
@@ -219,8 +219,8 @@
    "priceLow": 81.0,
    "priceHigh": 81.0,
    "lot": 1600,
-   "gmp": 81.0,
-   "gmpPct": 100.0,
+   "gmp": 85.0,
+   "gmpPct": 104.94,
    "issueCr": 52.73,
    "open": "2026-12-07",
    "close": "2026-12-09",
@@ -270,7 +270,7 @@
    "maxQibSh": 20826195,
    "maxQibSrc": "ipopremium (estimate)",
    "subsSrc": "Chittorgarh",
-   "subsAt": "04-Dec-2026 16:14"
+   "subsAt": "04-Dec-2026 17:08"
   },
   {
    "src": 1460,
@@ -301,8 +301,8 @@
    "priceLow": 450.0,
    "priceHigh": 473.0,
    "lot": 31,
-   "gmp": 489.0,
-   "gmpPct": 103.38,
+   "gmp": 488.0,
+   "gmpPct": 103.17,
    "issueCr": 1112.6,
    "open": "2026-12-04",
    "close": "2026-12-08",
@@ -314,7 +314,7 @@
    "maxQibSh": 12937239,
    "maxQibSrc": "ipopremium (estimate)",
    "subsSrc": "Chittorgarh",
-   "subsAt": "04-Dec-2026 16:14"
+   "subsAt": "04-Dec-2026 17:07"
   },
   {
    "src": 1459,
@@ -324,8 +324,8 @@
    "priceLow": 611.0,
    "priceHigh": 642.0,
    "lot": 23,
-   "gmp": 671.0,
-   "gmpPct": 104.52,
+   "gmp": 670.0,
+   "gmpPct": 104.36,
    "issueCr": 550.0,
    "open": "2026-12-04",
    "close": "2026-12-08",
@@ -337,7 +337,7 @@
    "maxQibSh": 4729125,
    "maxQibSrc": "ipopremium (estimate)",
    "subsSrc": "Chittorgarh",
-   "subsAt": "04-Dec-2026 16:14"
+   "subsAt": "04-Dec-2026 17:08"
   },
   {
    "src": 1437,
@@ -347,8 +347,8 @@
    "priceLow": 625.0,
    "priceHigh": 657.0,
    "lot": 22,
-   "gmp": 886.0,
-   "gmpPct": 134.86,
+   "gmp": 882.0,
+   "gmpPct": 134.25,
    "issueCr": 2830.0,
    "open": "2026-12-03",
    "close": "2026-12-07",
@@ -360,7 +360,7 @@
    "maxQibSh": 30200751,
    "maxQibSrc": "ipopremium (estimate)",
    "subsSrc": "Chittorgarh",
-   "subsAt": "04-Dec-2026 16:14"
+   "subsAt": "04-Dec-2026 17:08"
   },
   {
    "src": 1456,
@@ -383,18 +383,18 @@
    "maxQibSh": 1921600,
    "maxQibSrc": "ipopremium (estimate)",
    "subsSrc": "Chittorgarh",
-   "subsAt": "04-Dec-2026 16:14"
+   "subsAt": "04-Dec-2026 17:08"
   },
   {
    "src": 1446,
    "name": "Swara Baby Products Ltd",
    "exch": "Mainboard",
-   "status": "open",
+   "status": "closed",
    "priceLow": 105.0,
    "priceHigh": 111.0,
    "lot": 135,
-   "gmp": 111.0,
-   "gmpPct": 100.0,
+   "gmp": 111.2,
+   "gmpPct": 100.18,
    "issueCr": 800.0,
    "open": "2026-12-02",
    "close": "2026-12-04",
@@ -406,13 +406,13 @@
    "maxQibSh": 50495384,
    "maxQibSrc": "ipopremium (estimate)",
    "subsSrc": "Chittorgarh",
-   "subsAt": "04-Dec-2026 16:14"
+   "subsAt": "04-Dec-2026 17:54"
   },
   {
    "src": 1451,
    "name": "Monomark Engineering (India) Ltd",
    "exch": "Mainboard",
-   "status": "open",
+   "status": "closed",
    "priceLow": 60.0,
    "priceHigh": 65.0,
    "lot": 225,
@@ -429,7 +429,7 @@
    "maxQibSh": 18909900,
    "maxQibSrc": "ipopremium (estimate)",
    "subsSrc": "Chittorgarh",
-   "subsAt": "04-Dec-2026 16:14"
+   "subsAt": "04-Dec-2026 17:54"
   },
   {
    "src": 1454,
@@ -439,8 +439,8 @@
    "priceLow": 163.0,
    "priceHigh": 172.0,
    "lot": 87,
-   "gmp": 202.0,
-   "gmpPct": 117.44,
+   "gmp": 195.5,
+   "gmpPct": 113.66,
    "issueCr": 125.16,
    "open": "2026-12-01",
    "close": "2026-12-03",
@@ -462,8 +462,8 @@
    "priceLow": 175.0,
    "priceHigh": 180.0,
    "lot": 800,
-   "gmp": 190.0,
-   "gmpPct": 105.56,
+   "gmp": 188.0,
+   "gmpPct": 104.44,
    "issueCr": 54.0,
    "open": "2026-12-01",
    "close": "2026-12-03",
