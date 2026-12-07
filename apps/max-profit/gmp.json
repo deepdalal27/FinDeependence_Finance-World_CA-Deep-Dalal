@@ -1,6 +1,6 @@
 {
  "source": "https://www.ipopremium.in/",
- "updated": "2026-12-06T23:37:20+00:00",
+ "updated": "2026-12-07T04:38:09+00:00",
  "ipos": [
   {
    "src": 1449,
@@ -10,8 +10,8 @@
    "priceLow": 12.0,
    "priceHigh": 13.0,
    "lot": 1153,
-   "gmp": 14.2,
-   "gmpPct": 109.23,
+   "gmp": 13.75,
+   "gmpPct": 105.77,
    "issueCr": 3350.0,
    "open": "2026-12-11",
    "close": "2026-12-15",
@@ -143,8 +143,8 @@
    "priceLow": 225.0,
    "priceHigh": 240.0,
    "lot": 60,
-   "gmp": 269.0,
-   "gmpPct": 112.08,
+   "gmp": 266.0,
+   "gmpPct": 110.83,
    "issueCr": 153.24,
    "open": "2026-12-08",
    "close": "2026-12-10",
@@ -200,16 +200,20 @@
    "priceLow": 142.0,
    "priceHigh": 152.0,
    "lot": 98,
-   "gmp": 169.0,
-   "gmpPct": 111.18,
+   "gmp": 168.0,
+   "gmpPct": 110.53,
    "issueCr": 281.2,
    "open": "2026-12-07",
    "close": "2026-12-09",
    "allot": "2026-12-10",
    "listing": "2026-12-14",
-   "subs": 0,
-   "qibCr": "",
-   "mfCr": ""
+   "subs": 0.0,
+   "qibCr": 56.24,
+   "mfCr": 0.0,
+   "maxQibSh": 12950000,
+   "maxQibSrc": "ipopremium (estimate)",
+   "subsSrc": "Chittorgarh",
+   "subsAt": "07-Dec-2026 10:04"
   },
   {
    "src": 1465,
@@ -228,7 +232,9 @@
    "listing": "2026-12-14",
    "subs": 0,
    "qibCr": "",
-   "mfCr": ""
+   "mfCr": "",
+   "maxQibSh": 6176000,
+   "maxQibSrc": "ipopremium (estimate)"
   },
   {
    "src": 1458,
@@ -245,9 +251,11 @@
    "close": "2026-12-09",
    "allot": "2026-12-10",
    "listing": "2026-12-14",
-   "subs": 0,
-   "qibCr": "",
-   "mfCr": ""
+   "subs": 0.0,
+   "qibCr": 7.64,
+   "mfCr": 0.0,
+   "maxQibSh": 3844000,
+   "maxQibSrc": "ipopremium (estimate)"
   },
   {
    "src": 1464,
@@ -264,9 +272,13 @@
    "close": "2026-12-09",
    "allot": "2026-12-10",
    "listing": "2026-12-14",
-   "subs": 0,
-   "qibCr": "",
-   "mfCr": ""
+   "subs": 0.0,
+   "qibCr": 0.41,
+   "mfCr": "",
+   "maxQibSh": 6194000,
+   "maxQibSrc": "ipopremium (estimate)",
+   "subsSrc": "Chittorgarh",
+   "subsAt": "07-Dec-2026 10:04"
   },
   {
    "src": 1459,
@@ -289,7 +301,7 @@
    "maxQibSh": 4729125,
    "maxQibSrc": "ipopremium (estimate)",
    "subsSrc": "Chittorgarh",
-   "subsAt": "04-Dec-2026 17:08"
+   "subsAt": "07-Dec-2026 10:04"
   },
   {
    "src": 1443,
@@ -312,7 +324,7 @@
    "maxQibSh": 12937239,
    "maxQibSrc": "ipopremium (estimate)",
    "subsSrc": "Chittorgarh",
-   "subsAt": "04-Dec-2026 17:07"
+   "subsAt": "07-Dec-2026 10:04"
   },
   {
    "src": 1460,
@@ -356,7 +368,7 @@
    "maxQibSh": 20826195,
    "maxQibSrc": "ipopremium (estimate)",
    "subsSrc": "Chittorgarh",
-   "subsAt": "04-Dec-2026 17:08"
+   "subsAt": "07-Dec-2026 10:04"
   },
   {
    "src": 1437,
@@ -366,8 +378,8 @@
    "priceLow": 625.0,
    "priceHigh": 657.0,
    "lot": 22,
-   "gmp": 877.0,
-   "gmpPct": 133.49,
+   "gmp": 868.0,
+   "gmpPct": 132.12,
    "issueCr": 2830.0,
    "open": "2026-12-03",
    "close": "2026-12-07",
@@ -379,7 +391,7 @@
    "maxQibSh": 30200751,
    "maxQibSrc": "ipopremium (estimate)",
    "subsSrc": "Chittorgarh",
-   "subsAt": "04-Dec-2026 17:08"
+   "subsAt": "07-Dec-2026 10:04"
   },
   {
    "src": 1456,
@@ -389,8 +401,8 @@
    "priceLow": 85.0,
    "priceHigh": 90.0,
    "lot": 1600,
-   "gmp": 93.0,
-   "gmpPct": 103.33,
+   "gmp": 91.0,
+   "gmpPct": 101.11,
    "issueCr": 25.78,
    "open": "2026-12-03",
    "close": "2026-12-07",
@@ -402,7 +414,7 @@
    "maxQibSh": 1921600,
    "maxQibSrc": "ipopremium (estimate)",
    "subsSrc": "Chittorgarh",
-   "subsAt": "04-Dec-2026 17:08"
+   "subsAt": "07-Dec-2026 10:04"
   },
   {
    "src": 1451,
@@ -458,14 +470,14 @@
    "priceLow": 175.0,
    "priceHigh": 180.0,
    "lot": 800,
-   "gmp": 190.0,
-   "gmpPct": 105.56,
+   "gmp": 189.0,
+   "gmpPct": 105.0,
    "issueCr": 54.0,
    "open": "2026-12-01",
    "close": "2026-12-03",
    "allot": "2026-12-04",
    "listing": "2026-12-08",
-   "subs": 21.15,
+   "subs": 21.1525,
    "qibCr": 10.2,
    "mfCr": 0.0,
    "maxQibSh": 2009600,
@@ -481,8 +493,8 @@
    "priceLow": 163.0,
    "priceHigh": 172.0,
    "lot": 87,
-   "gmp": 184.0,
-   "gmpPct": 106.98,
+   "gmp": 186.0,
+   "gmpPct": 108.14,
    "issueCr": 125.16,
    "open": "2026-12-01",
    "close": "2026-12-03",
