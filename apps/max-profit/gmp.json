@@ -1,18 +1,18 @@
 {
  "source": "https://www.ipopremium.in/",
- "updated": "2026-12-07T16:19:52+00:00",
+ "updated": "2026-12-08T05:15:34+00:00",
  "ipos": [
   {
    "src": 1473,
    "name": "Atomberg Technologies Ltd",
    "exch": "Mainboard",
    "status": "upcoming",
-   "priceLow": 0.0,
-   "priceHigh": 0.0,
-   "lot": 0,
-   "gmp": 0.0,
-   "gmpPct": 0,
-   "issueCr": 0.0,
+   "priceLow": 120.0,
+   "priceHigh": 127.0,
+   "lot": 118,
+   "gmp": 142.0,
+   "gmpPct": 111.81,
+   "issueCr": 1329.56,
    "open": "2026-12-11",
    "close": "2026-12-15",
    "allot": "2026-12-16",
@@ -158,26 +158,30 @@
    "src": 1463,
    "name": "Mehta Hitech Industries Ltd",
    "exch": "Mainboard",
-   "status": "upcoming",
+   "status": "open",
    "priceLow": 225.0,
    "priceHigh": 240.0,
    "lot": 60,
-   "gmp": 268.5,
-   "gmpPct": 111.87,
+   "gmp": 268.0,
+   "gmpPct": 111.67,
    "issueCr": 153.24,
    "open": "2026-12-08",
    "close": "2026-12-10",
    "allot": "2026-12-11",
    "listing": "2026-12-15",
-   "subs": 0,
-   "qibCr": "",
-   "mfCr": ""
+   "subs": 0.0,
+   "qibCr": 30.12,
+   "mfCr": 0.0,
+   "maxQibSh": 4513200,
+   "maxQibSrc": "ipopremium (estimate)",
+   "subsSrc": "Chittorgarh",
+   "subsAt": "08-Dec-2026 10:43"
   },
   {
    "src": 1467,
    "name": "Mother Agri Food  Ltd",
    "exch": "BSE SME",
-   "status": "upcoming",
+   "status": "open",
    "priceLow": 40.0,
    "priceHigh": 42.0,
    "lot": 3000,
@@ -188,15 +192,19 @@
    "close": "2026-12-10",
    "allot": "2026-12-11",
    "listing": "2026-12-15",
-   "subs": 0,
-   "qibCr": "",
-   "mfCr": ""
+   "subs": 0.0,
+   "qibCr": 5.03,
+   "mfCr": "",
+   "maxQibSh": 4227000,
+   "maxQibSrc": "ipopremium (estimate)",
+   "subsSrc": "Chittorgarh",
+   "subsAt": "08-Dec-2026 10:43"
   },
   {
    "src": 1418,
    "name": "Milestone Gears Ltd",
    "exch": "Mainboard",
-   "status": "upcoming",
+   "status": "open",
    "priceLow": 211.0,
    "priceHigh": 222.0,
    "lot": 67,
@@ -207,9 +215,13 @@
    "close": "2026-12-10",
    "allot": "2026-12-11",
    "listing": "2026-12-15",
-   "subs": 0,
-   "qibCr": "",
-   "mfCr": ""
+   "subs": 0.0,
+   "qibCr": 195.0,
+   "mfCr": 0.0,
+   "maxQibSh": 30743245,
+   "maxQibSrc": "ipopremium (estimate)",
+   "subsSrc": "Chittorgarh",
+   "subsAt": "08-Dec-2026 10:43"
   },
   {
    "src": 1462,
@@ -219,8 +231,8 @@
    "priceLow": 142.0,
    "priceHigh": 152.0,
    "lot": 98,
-   "gmp": 160.0,
-   "gmpPct": 105.26,
+   "gmp": 159.0,
+   "gmpPct": 104.61,
    "issueCr": 281.2,
    "open": "2026-12-07",
    "close": "2026-12-09",
@@ -232,7 +244,7 @@
    "maxQibSh": 12950000,
    "maxQibSrc": "ipopremium (estimate)",
    "subsSrc": "Chittorgarh",
-   "subsAt": "07-Dec-2026 17:07"
+   "subsAt": "08-Dec-2026 10:44"
   },
   {
    "src": 1465,
@@ -276,7 +288,7 @@
    "maxQibSh": 6194000,
    "maxQibSrc": "ipopremium (estimate)",
    "subsSrc": "Chittorgarh",
-   "subsAt": "07-Dec-2026 17:07"
+   "subsAt": "08-Dec-2026 10:43"
   },
   {
    "src": 1458,
@@ -299,7 +311,7 @@
    "maxQibSh": 3844000,
    "maxQibSrc": "ipopremium (estimate)",
    "subsSrc": "Chittorgarh",
-   "subsAt": "07-Dec-2026 17:55"
+   "subsAt": "08-Dec-2026 10:45"
   },
   {
    "src": 1459,
@@ -309,8 +321,8 @@
    "priceLow": 611.0,
    "priceHigh": 642.0,
    "lot": 23,
-   "gmp": 656.0,
-   "gmpPct": 102.18,
+   "gmp": 654.0,
+   "gmpPct": 101.87,
    "issueCr": 550.0,
    "open": "2026-12-04",
    "close": "2026-12-08",
@@ -322,7 +334,7 @@
    "maxQibSh": 4729125,
    "maxQibSrc": "ipopremium (estimate)",
    "subsSrc": "Chittorgarh",
-   "subsAt": "07-Dec-2026 17:07"
+   "subsAt": "08-Dec-2026 10:43"
   },
   {
    "src": 1443,
@@ -332,8 +344,8 @@
    "priceLow": 450.0,
    "priceHigh": 473.0,
    "lot": 31,
-   "gmp": 480.0,
-   "gmpPct": 101.48,
+   "gmp": 479.0,
+   "gmpPct": 101.27,
    "issueCr": 1112.6,
    "open": "2026-12-04",
    "close": "2026-12-08",
@@ -345,7 +357,7 @@
    "maxQibSh": 12937239,
    "maxQibSrc": "ipopremium (estimate)",
    "subsSrc": "Chittorgarh",
-   "subsAt": "07-Dec-2026 17:07"
+   "subsAt": "08-Dec-2026 10:45"
   },
   {
    "src": 1460,
@@ -389,7 +401,7 @@
    "maxQibSh": 20826195,
    "maxQibSrc": "ipopremium (estimate)",
    "subsSrc": "Chittorgarh",
-   "subsAt": "07-Dec-2026 17:07"
+   "subsAt": "08-Dec-2026 10:43"
   },
   {
    "src": 1456,
@@ -422,8 +434,8 @@
    "priceLow": 625.0,
    "priceHigh": 657.0,
    "lot": 22,
-   "gmp": 895.0,
-   "gmpPct": 136.23,
+   "gmp": 890.0,
+   "gmpPct": 135.46,
    "issueCr": 2830.0,
    "open": "2026-12-03",
    "close": "2026-12-07",
@@ -445,8 +457,8 @@
    "priceLow": 105.0,
    "priceHigh": 111.0,
    "lot": 135,
-   "gmp": 112.0,
-   "gmpPct": 100.9,
+   "gmp": 111.5,
+   "gmpPct": 100.45,
    "issueCr": 800.0,
    "open": "2026-12-02",
    "close": "2026-12-04",
@@ -468,8 +480,8 @@
    "priceLow": 60.0,
    "priceHigh": 65.0,
    "lot": 225,
-   "gmp": 75.5,
-   "gmpPct": 116.15,
+   "gmp": 75.0,
+   "gmpPct": 115.38,
    "issueCr": 175.5,
    "open": "2026-12-02",
    "close": "2026-12-04",
@@ -482,52 +494,6 @@
    "maxQibSrc": "ipopremium (estimate)",
    "subsSrc": "Chittorgarh",
    "subsAt": "04-Dec-2026 17:54"
-  },
-  {
-   "src": 1454,
-   "name": "Matangi Rubber Ltd",
-   "exch": "Mainboard",
-   "status": "closed",
-   "priceLow": 163.0,
-   "priceHigh": 172.0,
-   "lot": 87,
-   "gmp": 184.0,
-   "gmpPct": 106.98,
-   "issueCr": 125.16,
-   "open": "2026-12-01",
-   "close": "2026-12-03",
-   "allot": "2026-12-05",
-   "listing": "2026-12-08",
-   "subs": 166.19,
-   "qibCr": 25.03,
-   "mfCr": 5.1,
-   "maxQibSh": 5093891,
-   "maxQibSrc": "ipopremium (estimate)",
-   "subsSrc": "Chittorgarh",
-   "subsAt": "03-Dec-2026 17:54"
-  },
-  {
-   "src": 1435,
-   "name": "A J Packaging Ltd.",
-   "exch": "NSE SME",
-   "status": "closed",
-   "priceLow": 175.0,
-   "priceHigh": 180.0,
-   "lot": 800,
-   "gmp": 193.0,
-   "gmpPct": 107.22,
-   "issueCr": 54.0,
-   "open": "2026-12-01",
-   "close": "2026-12-03",
-   "allot": "2026-12-04",
-   "listing": "2026-12-08",
-   "subs": 21.1525,
-   "qibCr": 10.2,
-   "mfCr": 0.0,
-   "maxQibSh": 2009600,
-   "maxQibSrc": "ipopremium (estimate)",
-   "subsSrc": "Chittorgarh",
-   "subsAt": "03-Dec-2026 17:55"
   }
  ]
 }
