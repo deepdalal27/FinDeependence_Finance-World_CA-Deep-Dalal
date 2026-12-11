@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-10T10:45:49.349Z",
+  "updatedAt": "2026-12-11T04:20:08.743Z",
   "sources": [
     "NSE",
     "ipopremium.in",
@@ -10,6 +10,38 @@
   ],
   "meta": {},
   "ipos": [
+    {
+      "id": "ig-svatantra-microfin",
+      "source": "investorgain",
+      "name": "Svatantra Microfin",
+      "exchange": "Mainboard",
+      "type": "Mainboard",
+      "statusCode": "U",
+      "igUrl": "https://www.investorgain.com/gmp/svatantra-microfin-ipo/2374/",
+      "syncedAt": "2026-12-11T04:20:08.736Z",
+      "priceHigh": 110,
+      "lotSize": 136,
+      "openDate": "2026-12-16",
+      "closeDate": "2026-12-18",
+      "allotmentDate": "2026-12-21",
+      "listingDate": "2026-12-23"
+    },
+    {
+      "id": "ig-sillverton-industries",
+      "source": "investorgain",
+      "name": "Sillverton Industries",
+      "exchange": "Mainboard",
+      "type": "Mainboard",
+      "statusCode": "U",
+      "priceHigh": 72,
+      "lotSize": 208,
+      "openDate": "2026-12-16",
+      "closeDate": "2026-12-18",
+      "allotmentDate": "2026-12-21",
+      "listingDate": "2026-12-23",
+      "igUrl": "https://www.investorgain.com/gmp/sillverton-industries-ipo/1814/",
+      "syncedAt": "2026-12-11T04:20:08.736Z"
+    },
     {
       "id": "ig-alps-digital-devices",
       "source": "investorgain",
@@ -43,9 +75,9 @@
       "syncedAt": "2026-12-10T10:45:49.343Z"
     },
     {
-      "id": "ig-dasra-healthcare",
-      "source": "investorgain",
-      "name": "Dasra Healthcare",
+      "id": "nse-DASRA",
+      "source": "NSE",
+      "name": "Dasra Healthcare Limited",
       "exchange": "NSE SME",
       "type": "SME",
       "statusCode": "U",
@@ -56,13 +88,16 @@
       "allotmentDate": "2026-12-18",
       "listingDate": "2026-12-22",
       "igUrl": "https://www.investorgain.com/gmp/dasra-healthcare-ipo/1680/",
-      "syncedAt": "2026-12-10T10:45:49.343Z"
+      "syncedAt": "2026-12-11T04:20:07.945Z",
+      "symbol": "DASRA",
+      "priceLow": 184,
+      "registrar": "Bigshare Services Private Limited"
     },
     {
-      "id": "ig-atomberg-technologies",
-      "source": "investorgain",
-      "name": "Atomberg Technologies",
-      "exchange": "Mainboard",
+      "id": "nse-ATOMBERG",
+      "source": "NSE",
+      "name": "Atomberg Technologies Limited",
+      "exchange": "NSE, BSE",
       "type": "Mainboard",
       "statusCode": "U",
       "openDate": "2026-12-11",
@@ -70,9 +105,12 @@
       "allotmentDate": "2026-12-16",
       "listingDate": "2026-12-18",
       "igUrl": "https://www.investorgain.com/gmp/atomberg-technologies-ipo/2381/",
-      "syncedAt": "2026-12-08T10:50:25.229Z",
+      "syncedAt": "2026-12-11T04:20:07.945Z",
       "priceHigh": 127,
-      "lotSize": 118
+      "lotSize": 118,
+      "symbol": "ATOMBERG",
+      "priceLow": 120,
+      "registrar": "MUFG Intime India Private Limited"
     },
     {
       "id": "ig-oyo",
@@ -80,7 +118,7 @@
       "name": "OYO",
       "exchange": "Mainboard",
       "type": "Mainboard",
-      "statusCode": "U",
+      "statusCode": "O",
       "priceHigh": 13,
       "lotSize": 1153,
       "openDate": "2026-12-11",
@@ -88,7 +126,7 @@
       "allotmentDate": "2026-12-16",
       "listingDate": "2026-12-18",
       "igUrl": "https://www.investorgain.com/gmp/oyo-ipo/2095/",
-      "syncedAt": "2026-12-07T10:29:54.567Z"
+      "syncedAt": "2026-12-11T04:20:08.736Z"
     },
     {
       "id": "ig-govindah-nutrition",
@@ -96,7 +134,7 @@
       "name": "Govindah Nutrition",
       "exchange": "BSE SME",
       "type": "SME",
-      "statusCode": "U",
+      "statusCode": "O",
       "priceHigh": 178,
       "lotSize": 800,
       "openDate": "2026-12-11",
@@ -104,7 +142,22 @@
       "allotmentDate": "2026-12-16",
       "listingDate": "2026-12-18",
       "igUrl": "https://www.investorgain.com/gmp/govindah-nutrition-ipo/2002/",
-      "syncedAt": "2026-12-08T10:50:25.229Z"
+      "syncedAt": "2026-12-11T04:20:08.736Z"
+    },
+    {
+      "id": "nse-PRISMOYO",
+      "source": "NSE",
+      "symbol": "PRISMOYO",
+      "name": "Oravel Stays Limited",
+      "type": "Mainboard",
+      "openDate": "2026-12-11",
+      "closeDate": "2026-12-15",
+      "priceLow": 12,
+      "priceHigh": 13,
+      "lotSize": 1153,
+      "registrar": "MUFG Intime India Private Limited",
+      "exchange": "NSE, BSE",
+      "syncedAt": "2026-12-11T04:20:07.945Z"
     },
     {
       "id": "nse-FIBE",
@@ -207,7 +260,7 @@
       "name": "Sobo Films Holdings",
       "exchange": "BSE SME",
       "type": "SME",
-      "statusCode": "O",
+      "statusCode": "CT",
       "priceHigh": 81,
       "lotSize": 1600,
       "openDate": "2026-12-09",
@@ -215,7 +268,7 @@
       "allotmentDate": "2026-12-14",
       "listingDate": "2026-12-16",
       "igUrl": "https://www.investorgain.com/gmp/sobo-films-holdings-ipo/1976/",
-      "syncedAt": "2026-12-09T07:05:01.581Z"
+      "syncedAt": "2026-12-11T04:20:08.736Z"
     },
     {
       "id": "nse-MEHTAHITEC",
@@ -242,7 +295,7 @@
       "name": "Mother Agri Food",
       "exchange": "BSE SME",
       "type": "SME",
-      "statusCode": "CT",
+      "statusCode": "C",
       "priceHigh": 42,
       "lotSize": 3000,
       "openDate": "2026-12-08",
@@ -250,7 +303,7 @@
       "allotmentDate": "2026-12-11",
       "listingDate": "2026-12-15",
       "igUrl": "https://www.investorgain.com/gmp/mother-agri-food-ipo/2068/",
-      "syncedAt": "2026-12-10T10:45:49.343Z"
+      "syncedAt": "2026-12-11T04:20:08.736Z"
     },
     {
       "id": "nse-MILEGEARS",
@@ -1091,14 +1144,14 @@
       "syncedAt": "2026-11-05T08:44:58.607Z"
     },
     {
-      "id": "ig-svatantra-microfin",
+      "id": "ig-appl-containers",
       "source": "investorgain",
-      "name": "Svatantra Microfin",
+      "name": "Appl Containers",
       "exchange": "Mainboard",
       "type": "Mainboard",
       "statusCode": "U",
-      "igUrl": "https://www.investorgain.com/gmp/svatantra-microfin-ipo/2374/",
-      "syncedAt": "2026-12-08T22:20:08.048Z"
+      "igUrl": "https://www.investorgain.com/gmp/appl-containers-ipo/1913/",
+      "syncedAt": "2026-12-11T04:20:08.736Z"
     }
   ]
 }
