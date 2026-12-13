@@ -115,6 +115,14 @@
       if (/subscription details/.test(title)) {
         o.sub = {};
         tb.rows.forEach(function (r) { var k = catKey(r[0]); if (k && r.length >= 4) o.sub[k] = { offered: num(r[1]), applied: num(r[2]), times: num(r[3]) }; });
+      } else if (/day-?wise/.test(title)) {
+        // Day-Wise (Times): category rows × Day 1..n columns -> o.days = [{day:1, qib, nii, snii, bnii, retail, total}, …]
+        var days = [];
+        tb.rows.forEach(function (r) {
+          var k = catKey(r[0]); if (!k || k === 'anchor' || k === 'sh') return;
+          for (var d = 1; d < r.length; d++) { var v = num(r[d]); if (v == null) continue; (days[d - 1] = days[d - 1] || { day: d })[k] = v; }
+        });
+        days = days.filter(Boolean); if (days.length) o.days = days;
       } else if (/application-?wise/.test(title)) {
         o.apps = {};
         tb.rows.forEach(function (r) { var k = catKey(r[0]); if (k && r.length >= 3) o.apps[k] = { reserved: num(r[1]), applied: num(r[2]), times: num(r[3]) }; });
