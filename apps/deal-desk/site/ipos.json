@@ -1,6 +1,6 @@
 {
- "updatedAt": "2026-12-13T14:14:12.417Z",
- "checkedAt": "2026-12-13T14:14:12.417Z",
+ "updatedAt": "2026-12-13T17:29:11.557Z",
+ "checkedAt": "2026-12-13T17:29:11.557Z",
  "today": "2026-12-13",
  "notes": [
   "NSE: NSE unreachable: The operation was aborted due to timeout; The operation was aborted due to timeout",
@@ -126,7 +126,7 @@
    "name": "Carlsberg India",
    "exchange": "Mainboard",
    "type": "Mainboard",
-   "gmp": 128,
+   "gmp": 120,
    "priceHigh": 0,
    "openDate": "2026-12-17",
    "closeDate": "2026-12-21",
@@ -136,9 +136,13 @@
     {
      "t": "2026-12-12 18:00",
      "g": 128
+    },
+    {
+     "t": "2026-12-13 17:29",
+     "g": 120
     }
    ],
-   "updatedAt": "2026-12-12T18:00:09.504Z"
+   "updatedAt": "2026-12-13T17:29:11.557Z"
   },
   {
    "id": "ipo-ujin-pharma",
@@ -558,8 +562,8 @@
    "closeDate": "2026-12-14",
    "allotmentDate": "2026-12-15",
    "listingDate": "2026-12-17",
-   "updatedAt": "2026-12-13T14:14:12.417Z",
-   "gmp": 5,
+   "updatedAt": "2026-12-13T17:29:11.557Z",
+   "gmp": 6,
    "priceHigh": 179,
    "lotSize": 83,
    "issueSizeCr": 1418.39,
@@ -595,6 +599,10 @@
     {
      "t": "2026-12-13 14:14",
      "g": 5
+    },
+    {
+     "t": "2026-12-13 17:29",
+     "g": 6
     }
    ],
    "subTotal": 0.39
@@ -998,7 +1006,7 @@
    "name": "Milestone Gears",
    "exchange": "Mainboard",
    "type": "Mainboard",
-   "gmp": 4.25,
+   "gmp": 8,
    "priceHigh": 222,
    "lotSize": 67,
    "issueSizeCr": 975,
@@ -1042,9 +1050,13 @@
     {
      "t": "2026-12-13 14:14",
      "g": 4.25
+    },
+    {
+     "t": "2026-12-13 17:29",
+     "g": 8
     }
    ],
-   "updatedAt": "2026-12-13T14:14:12.417Z",
+   "updatedAt": "2026-12-13T17:29:11.557Z",
    "subTotal": 1.06
   },
   {
