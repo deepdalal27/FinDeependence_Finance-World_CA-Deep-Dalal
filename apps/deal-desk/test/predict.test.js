@@ -62,3 +62,55 @@ test('recent IPOs weigh more: a regime shift pulls the forecast towards the newe
   assert.equal(P.wquant([1, 2, 100], [1, 1, 10], 0.5), 100);
   assert.equal(P.wquant([1, 2, 3], null, 0.5), 2);
 });
+
+test('category split: offered shares win, RHP split is converted ex-anchor, typical split otherwise', () => {
+  const a = P.portions({ offered: { qib: 300, nii: 200, shni: 70, bhni: 130, rii: 500, total: 1000 } }, 'Mainboard');
+  assert.equal(a.known, 'offered'); assert.ok(Math.abs(a.qib - 0.3) < 1e-9); assert.ok(Math.abs(a.shni - 0.07) < 1e-9);
+  // 75/15/10 with a 60% anchor -> QIB 30, NII 15, Retail 10 of 55 shares bid for
+  const b = P.portions({ split: { qib: 0.75, nii: 0.15, rii: 0.10, anchor: 0.6 } }, 'Mainboard');
+  assert.ok(Math.abs(b.qib - 30 / 55) < 1e-9 && Math.abs(b.rii - 10 / 55) < 1e-9);
+  assert.ok(Math.abs(b.shni + b.bhni - 15 / 55) < 1e-9 && Math.abs(b.bhni / b.shni - 2) < 1e-9);
+  const c = P.portions({}, 'SME'); assert.equal(c.known, 'typical'); assert.ok(Math.abs(c.qib + c.nii + c.rii - 1) < 1e-9);
+});
+
+test('a bigger rupee book for a category means fewer times subscribed (same demand)', () => {
+  const ipos = []; let id = 1;
+  for (let k = 0; k < 140; k++) {
+    const d = new Date(Date.UTC(2026, 0, 5) + k * 3 * 864e5).toISOString().slice(0, 10);
+    const qibShare = k % 2 ? 0.55 : 0.30, size = 500, g = (k % 7) / 20;
+    const demand = Math.exp(5 + 3 * g); // ₹ Cr of QIB money
+    const qib = demand / (size * qibShare);
+    ipos.push({ igId: id++, name: 'IPO ' + k, exchange: 'Mainboard', price: 100, sizeCr: size, closeDate: d, openDate: d, gmpFinal: g * 100,
+      offered: { qib: qibShare * 1e6, nii: 0.2e6, rii: (0.8 - qibShare) * 1e6, total: 1e6 }, qib, shni: 10, bhni: 10, rii: 10, total: 10 });
+  }
+  const m = P.train({ ipos });
+  const at = (share) => P.forecast(m, { seg: 'Mainboard', sizeCr: 500, g: 0.15, rivals: [], open: '2026-12-01', offered: { qib: share * 1e6, nii: 0.2e6, rii: (0.8 - share) * 1e6, total: 1e6 } }).cats.qib.median;
+  const hi = at(0.30), lo = at(0.55);
+  assert.ok(hi / lo > 1.5, `30% book ${hi} vs 55% book ${lo}`);
+});
+
+test('live mode: final-day figures are used as they are; earlier days never forecast below what is already in', () => {
+  const m = P.train(synth());
+  const fin = P.forecast(m, { seg: 'Mainboard', sizeCr: 300, g: 0.1, rivals: [], live: { day: 3, daysTotal: 3, rii: 42, total: 50 } });
+  assert.ok(Math.abs(fin.cats.rii.median - 42) < 1e-6); assert.equal(fin.mode, 'live');
+  const d1 = P.forecast(m, { seg: 'Mainboard', sizeCr: 300, g: 0.0, rivals: [], live: { day: 1, daysTotal: 3, rii: 500, total: 400 } });
+  assert.ok(d1.cats.rii.median >= 500 - 1e-6 && d1.cats.rii.p10 >= 500 - 1e-6, 'never below the bids already in');
+});
+
+test('advice: Kostak vs Subject-to vs applying yourself', () => {
+  const m = P.train(synth());
+  const f = P.forecast(m, { seg: 'Mainboard', sizeCr: 300, g: 0.3, rivals: [] });
+  const ipo = { seg: 'Mainboard', price: 100, g: 0.3, unit: { rii: 150, shni: 2100, bhni: 2100 } };
+  const base = P.advise(m, ipo, f, { rii: 10 });
+  const r = base.cats.rii;
+  assert.ok(r.p > 0 && r.p <= 1); assert.ok(Math.abs(r.hold - r.p * r.gainIfAllotted) < 1e-6);
+  assert.equal(r.best.k, 'HOLD');
+  const hiK = P.advise(m, ipo, f, { rii: 10 }, { rii: { kostak: r.fairKostak * 1.5 } }).cats.rii;
+  assert.equal(hiK.best.k, 'KOSTAK'); assert.ok(Math.abs(hiK.total.kostak - 10 * r.fairKostak * 1.5) < 1e-6);
+  const hiS = P.advise(m, ipo, f, { rii: 10 }, { rii: { subject: r.fairSubject * 1.4, kostak: r.fairKostak * 0.5 } }).cats.rii;
+  assert.equal(hiS.best.k, 'SUBJECT');
+  // a negative expected listing gain and no quotes -> skip
+  const neg = P.advise(m, Object.assign({}, ipo, { g: -0.2 }), f, { rii: 10 }).cats.rii;
+  assert.equal(neg.best.k, 'SKIP'); assert.equal(neg.total.best, 0);
+  assert.equal(P.binomQ(10, 0.5, 0.5), 5); assert.equal(P.binomQ(4, 1, 0.1), 4); assert.equal(P.binomQ(10, 0, 0.9), 0);
+});
