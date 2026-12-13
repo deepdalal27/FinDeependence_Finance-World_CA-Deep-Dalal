@@ -21,6 +21,15 @@ test('IPO page: GMP, subscription, application-wise data, lots', () => {
   assert.equal(p.basis, 'applications'); assert.ok(Math.abs(p.p - 1214 / 146685) < 1e-12);
 });
 
+test('IPO page: day-wise subscription per category', () => {
+  const d = P.parseDetail(doc('ipp-bls.html'));
+  assert.equal(d.days.length, 3);
+  assert.deepEqual(d.days[0], { day: 1, qib: 12.03, nii: 13.14, bnii: 10.41, snii: 18.61, retail: 7, total: 9.75 });
+  assert.equal(d.days[2].bnii, 592.83); assert.equal(d.days[1].retail, 30.44);
+  const t = P.parseDetail(doc('ipp-tonbo.html'));
+  assert.equal(t.days[2].qib, 293.56); assert.equal(t.days[0].emp, 6.91);
+});
+
 test('listed IPO page: listing price', () => {
   const d = P.parseDetail(doc('ipp-tonbo.html'));
   assert.equal(d.listingPrice, 1160); assert.equal(d.listingBse, 1162); assert.equal(d.lotSize, 21);

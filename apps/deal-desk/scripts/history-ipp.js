@@ -1,5 +1,6 @@
 // Adds IPO Premium (ipopremium.in) data to site/history.json: final category-wise subscription (QIB, sHNI, bHNI, Retail),
-// applications and winners per category, lots, issue size, dates and listing price — Mainboard, NSE SME and BSE SME.
+// applications and winners per category, lots, issue size, dates, listing price and the Day-Wise (Times) table
+// (category subscription at the end of each day of the issue) — Mainboard, NSE SME and BSE SME.
 // IPO pages are listed in the site's sitemap and allowed by its robots.txt. A page that shows a bot check is skipped
 // (never bypassed) and retried on the next run. Usage: node scripts/history-ipp.js [sinceISO=2025-01-01]
 const fs = require('fs');
@@ -57,7 +58,10 @@ function appsByCategory(doc, d) {
   if (!urls.length) for (let id = maxId + 12; id >= MIN_ID; id--) urls.push({ u: `https://www.ipopremium.in/view/ipo/${id}/ipo`, id });
   else for (let id = maxId + 1; id <= maxId + 12; id++) if (!known.has(id)) urls.push({ u: `https://www.ipopremium.in/view/ipo/${id}/ipo`, id });
   urls.sort((a, b) => b.id - a.id);
-  const todo = urls.filter((x) => !done[x.id]);
+  // DAYS_V: pages read before the day-wise table was collected are read once more to add it
+  const DAYS_V = 1, byIpp = new Map(hist.ipos.filter((h) => h.ippId).map((h) => [h.ippId, h]));
+  const needDays = (id) => done[id] === 1 && byIpp.has(id) && byIpp.get(id).daysV !== DAYS_V;
+  const todo = urls.filter((x) => !done[x.id]).concat(urls.filter((x) => needDays(x.id)));
   console.log(`${urls.length} IPO pages listed, ${todo.length} to read`);
   let read = 0, added = 0, updated = 0, blocked = 0, streak = 0, old = 0;
   const save = () => { hist.ippUpdatedAt = new Date().toISOString(); fs.writeFileSync(OUT, JSON.stringify(hist) + '\n'); };
@@ -98,6 +102,8 @@ function appsByCategory(doc, d) {
     x.offered = {}; for (const k of Object.keys(map)) if (s[k] && s[k].offered) x.offered[map[k]] = s[k].offered;
     const apps = appsByCategory(doc, d); if (Object.keys(apps).length) x.apps = apps;
     if (d.lots) x.lots = { rii: d.lots.retail && d.lots.retail.lots, shni: d.lots.snii && d.lots.snii.lots, bhni: d.lots.bnii && d.lots.bnii.lots };
+    if (d.days && d.days.length) x.days = d.days.map((r) => { const o = { day: r.day }; for (const k of Object.keys(map)) if (r[k] != null) o[map[k]] = r[k]; return o; });
+    x.daysV = DAYS_V;
     done[id] = 1;
     if (read % 25 === 0) { console.log(`  read ${read} · added ${added} · updated ${updated} · before ${SINCE}: ${old} · bot check ${blocked}`); save(); }
     await sleep(1600);
