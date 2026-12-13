@@ -236,7 +236,9 @@
       '<li>Why the split matters: a QIB book that is 55% of the issue needs almost twice the money of a 30% book to reach the same times subscribed. Fitted elasticity: ' + ['rii', 'shni', 'bhni', 'qib'].map(function (c) { var q = m.models[st.seg][c]; return q ? LBL[c] + ' ' + q.beta[1].toFixed(2) : ''; }).filter(Boolean).join(', ') + ' (' + st.seg + ').</li>' +
       '<li>Date clash: IPOs open on the same days share investor money, the higher-premium issue taking the larger share; an IPO keeps about (its share)^' + ((m.models[st.seg].rii || {}).beta || [0, 0, 0, 0, 0.5])[4].toFixed(2) + ' of its Retail demand.</li>' +
       '<li>Recent IPOs count more: weight halves every ' + Math.round(m.halfLifeDays / 30.4) + ' months (Data &amp; Settings).</li></ul></div>' +
-      '<div><h4>During the issue</h4><ul><li>Once day 1 or day 2 category subscription is in, the final figure is forecast from it (learned on ' + (m.nDays || 0) + ' past IPOs with day-wise data). This is far more precise than any pre-issue forecast.</li>' + (m.nDays ? '' : '<li>Day-wise history is being collected now; until it is in, the forecast is floored at the subscription already seen.</li>') + '</ul></div>' +
+      '<div><h4>During the issue</h4><ul><li>Subscription is back-loaded: most money, and nearly all QIB money, comes on the last day. From the end of day 2 to the final figure, past Mainboard IPOs grew a median ×3 in Retail, ×6 in sHNI, ×8 in bHNI and ×44 in QIB.</li>' +
+      '<li>So the day 1 / day 2 figure is blended with the pre-issue forecast, and only where it has proven better on past IPOs (cross-validated on ' + (m.nDays || 0) + ' IPOs with day-wise data, re-checked at every training): ' + liveSummary(m) + '.</li>' +
+      '<li>Elsewhere (QIB, and SME categories where the last-day surge is too erratic) the pre-issue forecast is kept, never below the bids already in.</li></ul></div>' +
       '<div><h4>Accuracy (walk-forward test on the last 150 IPOs)</h4><ul><li>Each IPO forecast using only IPOs that closed before it opened. Typical error before the issue: Retail ×2.1, sHNI ×2.4, bHNI ×2.4, QIB ×2.7 — the old total-size model was ×2.2, ×2.5, ×2.9, ×2.7.</li><li>The likely range shown is the middle 50% of outcomes; the chance and fair Kostak already average over that whole spread.</li></ul></div>' +
       '<div><h4>Chance of allotment (SEBI)</h4><ul><li>Retail: each winner gets one minimum lot by lottery. sHNI (₹2–10 L) and bHNI (above ₹10 L): each winner gets the minimum NII lot by lottery; any balance goes proportionately. QIB: proportionate.</li></ul></div></div></details>';
 
@@ -267,6 +269,12 @@
       }).join('') + '</tbody></table></div>' : '<p class="muted">No Upcoming or Open IPOs with a price band and issue size yet.</p>') + '</div>';
   }
 
+  // Which categories use day-wise figures, with their cross-validated typical error vs the pre-issue forecast (one day left)
+  function liveSummary(m) {
+    var out = [];
+    ['Mainboard', 'SME'].forEach(function (sg) { ['rii', 'shni', 'bhni', 'total'].forEach(function (c) { var q = ((m.live || {})[sg] || {})[c]; q = q && q[1]; if (q && q.use) out.push(sg + ' ' + LBL[c] + ' ×' + Math.exp(q.cvBlend * 0.6745).toFixed(1) + ' (pre-issue ×' + Math.exp(q.cvPre * 0.6745).toFixed(1) + ')'); }); });
+    return out.length ? 'typical error with one day left — ' + out.join(', ') : 'not enough day-wise history yet';
+  }
   function fac(c) { return (((FD.model.factors || {})[st.seg] || {})[c] || {}).f || 1; }
   function actualOdds(r, c) { var a = r.src && r.src.apps && r.src.apps[c]; return a && a.reserved > 0 && a.applied > 0 ? Math.min(1, a.reserved / a.applied) : null; }
   function rowHtml(r, odds) {
