@@ -223,6 +223,17 @@
     return { cat: cat, left: left, beta: b, sigma: s.sigma, n: use.length, r2: s.r2 };
   }
 
+  /* How much the premium moves from the day before the issue opens to the close (fraction of price), per segment.
+     Measured where the history has both; defaults from the 34 IPOs seen so far when too few. */
+  var DRIFT_DEFAULT = { Mainboard: { mean: -0.009, sd: 0.045 }, SME: { mean: 0, sd: 0.083 } };
+  function fitDrift(rows, seg) {
+    var v = rows.filter(function (r) { return r.seg === seg && r.g != null && r.src && r.open; }).map(function (r) {
+      var go = gmpAt(r.src, addDays(r.open, -1)); return go == null ? null : r.g - go / r.price; }).filter(function (d) { return d != null && Math.abs(d) < 1; });
+    if (v.length < 30) return Object.assign({ n: v.length, measured: false }, DRIFT_DEFAULT[seg]);
+    var lo = quant(v, 0.1), hi = quant(v, 0.9);
+    return { mean: median(v), sd: (hi - lo) / 2.563, n: v.length, measured: true };
+  }
+
   /* Listing gain vs the unlisted price premium at close: lg = a + b·g (+ normal error), per segment */
   function fitListing(rows, seg) {
     var use = rows.filter(function (r) { return r.seg === seg && r.g != null && r.listingGainPct != null && Math.abs(r.listingGainPct) < 400; });
@@ -264,7 +275,7 @@
     SEGS.forEach(function (sg) {
       models[sg] = {}; live[sg] = {};
       CATS.concat(['total']).forEach(function (c) { models[sg][c] = fitCat(bySeg[sg], c, ridge); live[sg][c] = { 1: fitLive(bySeg[sg], c, 1), 2: fitLive(bySeg[sg], c, 2) }; });
-      listing[sg] = fitListing(rows, sg);
+      listing[sg] = fitListing(rows, sg); listing[sg].drift = fitDrift(rows, sg);
     });
     return { version: 2, halfLifeDays: halfLife, rows: rows, lambda: best.lambda, cv: cvs, models: models, live: live, listing: listing, factors: measureFactors(history),
       features: FEAT, nDays: rows.filter(function (r) { return r.days && r.days.length >= 2; }).length, trainedAt: new Date().toISOString() };
@@ -285,6 +296,10 @@
       if (c === 'qib' && p.qib < 0.001) return;
       var m = (model.models[seg] || {})[c]; if (!m) return;
       var mu = dot(m.beta, features(r, c)), s = m.sigma, basis = 'pre-issue model', floor = 0;
+      if (x.advance && !lv) { // the premium can still move before the close: widen by its effect on demand
+        var dr = ((model.listing || {})[seg] || {}).drift || DRIFT_DEFAULT[seg], slope = m.beta[2] + 2 * m.beta[3] * Math.max(-0.3, Math.min(1.5, x.g || 0));
+        s = Math.sqrt(s * s + Math.pow(slope * dr.sd, 2)); mu += slope * dr.mean; basis = 'before the issue opens';
+      }
       if (lv) {
         var obs = lv[c] != null ? lv[c] : (c === 'shni' || c === 'bhni') ? lv.nii : null;
         if (obs != null) {
@@ -346,8 +361,10 @@
      Listing gain per share = price × (a + b·g) from the segment's listing calibration. */
   function advise(model, ipo, f, acc, quotes) {
     var seg = ipo.seg === 'SME' ? 'SME' : 'Mainboard', L = (model.listing || {})[seg] || { a: 0, b: 1, sigma: 0.15 };
-    var g = ipo.g || 0, lg = L.a + L.b * g, gainSh = ipo.price * lg, pLoss = normCdf((0 - lg) / Math.max(0.02, L.sigma));
-    var out = { listing: { expectedPct: lg * 100, gainPerShare: gainSh, lowPct: (lg - 1.2816 * L.sigma) * 100, highPct: (lg + 1.2816 * L.sigma) * 100, pLoss: pLoss, n: L.n }, cats: {}, total: { hold: 0, best: 0 } };
+    var g = ipo.g || 0, sd = L.sigma, dr = L.drift || DRIFT_DEFAULT[seg];
+    if (ipo.advance) { g = g + dr.mean; sd = Math.sqrt(sd * sd + Math.pow(L.b * dr.sd, 2)); } // decided before the issue opens
+    var lg = L.a + L.b * g, gainSh = ipo.price * lg, pLoss = normCdf((0 - lg) / Math.max(0.02, sd));
+    var out = { listing: { expectedPct: lg * 100, gainPerShare: gainSh, lowPct: (lg - 1.2816 * sd) * 100, highPct: (lg + 1.2816 * sd) * 100, pLoss: pLoss, n: L.n, advance: !!ipo.advance, drift: dr }, cats: {}, total: { hold: 0, best: 0 } };
     ['rii', 'shni', 'bhni'].forEach(function (c) {
       var q = f.cats[c], unit = ipo.unit && ipo.unit[c], n = Math.max(0, Math.floor(+((acc || {})[c]) || 0));
       if (!q || !unit) return;

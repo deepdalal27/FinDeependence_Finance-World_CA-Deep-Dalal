@@ -83,8 +83,10 @@
     if (!FD.model || !ipo || !C.price(ipo)) return null;
     var size = ipo.issueSizeCr || ipo.sizeCr; if (!size || !ipo.openDate) return null;
     var close = ipo.closeDate || ipo.openDate, own = Math.max(1, dayDiff(ipo.openDate, close) + 1), h = histFor(ipo), sp = splitFor(ipo, h), rivals = rivalsFor(ipo);
+    var lv = liveFor(ipo, h), adv = !lv && FD.today() < ipo.openDate;
     var f = P.forecast(FD.model, { seg: segOf(ipo), sizeCr: size, g: ipo.gmp != null ? ipo.gmp / C.price(ipo) : 0, rivals: rivals, ownDays: own, open: ipo.openDate,
-      offered: sp.offered, split: sp.split, anchor: h ? h.anchor : undefined, live: liveFor(ipo, h) });
+      offered: sp.offered, split: sp.split, anchor: h ? h.anchor : undefined, live: lv, advance: adv });
+    f.advance = adv;
     f.rivals = rivals; f.splitSrc = sp.src; return f;
   };
 
@@ -124,8 +126,9 @@
     var g = (+st.gmp || 0) / (+st.price || 1);
     var rivals = st.rivals.map(function (r) { return { g: (+r.gp || 0) / 100, overlap: +r.overlap || ownDays }; });
     var sp = curSplit(), lv = curLive();
-    var f = P.forecast(m, Object.assign({ seg: st.seg, sizeCr: +st.size || 1, g: g, rivals: rivals, ownDays: ownDays, open: st.open || undefined, live: lv }, sp));
-    var unit = unitsFor(curIpoLike()), adv = P.advise(m, { seg: st.seg, price: +st.price || 0, g: g, unit: unit }, f, pl.acc, st.ipo ? pl.quotes[st.ipo] : pl.quotes._manual);
+    var advance = !lv && !!st.open && FD.today() < st.open;
+    var f = P.forecast(m, Object.assign({ seg: st.seg, sizeCr: +st.size || 1, g: g, rivals: rivals, ownDays: ownDays, open: st.open || undefined, live: lv, advance: advance }, sp));
+    var unit = unitsFor(curIpoLike()), adv = P.advise(m, { seg: st.seg, price: +st.price || 0, g: g, unit: unit, advance: advance }, f, pl.acc, st.ipo ? pl.quotes[st.ipo] : pl.quotes._manual);
     var live = FD.ipos().filter(function (i) { return i.stage === 'Open' || i.stage === 'Upcoming' || i.stage === 'Closed'; });
     var years = Array.from(new Set(rows.map(function (r) { return r.year; }))).sort();
 
@@ -157,7 +160,7 @@
     html += '<div class="calc-out"><div class="tiles">' +
       '<div class="fact pos"><small>Expected total subscription</small><b>' + tx(tot && tot.median) + '</b><span class="hint">likely ' + tx(tot && tot.p25) + ' – ' + tx(tot && tot.p75) + (f.mode === 'live' ? ' · from day-wise data' : ' · before the issue') + '</span></div>' +
       '<div class="fact"><small>Unlisted price</small><b>₹' + ((+st.price || 0) + (+st.gmp || 0)) + '</b><span class="hint">premium ₹' + (+st.gmp || 0) + ' = ' + (g * 100).toFixed(1) + '% over ₹' + (+st.price || 0) + '</span></div>' +
-      '<div class="fact"><small>Expected listing</small><b>' + pctS(L.expectedPct) + '</b><span class="hint">80% range ' + pctS(L.lowPct) + ' to ' + pctS(L.highPct) + ' · below issue ' + Math.round(L.pLoss * 100) + '%</span></div>' +
+      '<div class="fact"><small>Expected listing' + (L.advance ? ' · deciding in advance' : '') + '</small><b>' + pctS(L.expectedPct) + '</b><span class="hint">80% range ' + pctS(L.lowPct) + ' to ' + pctS(L.highPct) + ' · below issue ' + Math.round(L.pLoss * 100) + '%' + (L.advance ? ' · premium usually moves ' + pctS(L.drift.mean * 100) + ' pts by close (80%: ' + pctS((L.drift.mean - 1.2816 * L.drift.sd) * 100) + ' to ' + pctS((L.drift.mean + 1.2816 * L.drift.sd) * 100) + ')' : '') + '</span></div>' +
       '<div class="fact ' + (clashCut > 0.01 ? 'retail' : '') + '"><small>Date clash</small><b>' + (st.rivals.length ? '−' + Math.round(clashCut * 100) + '%' : 'None') + '</b><span class="hint">' + (st.rivals.length ? st.rivals.length + ' other IPO' + (st.rivals.length > 1 ? 's' : '') + ' open · effect on demand' : 'alone in its window') + '</span></div></div>';
     html += '<div class="tbl"><table class="res fc"><thead><tr><th>Category</th><th class="num">₹ Cr offered</th><th class="num">Expected</th><th class="num">Likely range</th><th class="num">Chance / application</th><th class="num">Gain if allotted</th><th class="num">Fair Kostak</th><th class="num">Fair Subject-to</th></tr></thead><tbody>' +
       CATS.map(function (c) {
@@ -245,7 +248,7 @@
   function planAll(m, pl) {
     var items = FD.ipos().filter(function (i) { return (i.stage === 'Open' || i.stage === 'Upcoming') && C.price(i) && (i.issueSizeCr || i.sizeCr); }).map(function (i) {
       var f = FD.forecastIpo(i); if (!f) return null;
-      var g = i.gmp != null ? i.gmp / C.price(i) : 0, a = P.advise(m, { seg: segOf(i), price: C.price(i), g: g, unit: unitsFor(i) }, f, pl.acc, pl.quotes[i.id]);
+      var g = i.gmp != null ? i.gmp / C.price(i) : 0, a = P.advise(m, { seg: segOf(i), price: C.price(i), g: g, unit: unitsFor(i), advance: f.advance }, f, pl.acc, pl.quotes[i.id]);
       return { i: i, f: f, a: a, g: g };
     }).filter(Boolean).sort(function (x, y) { return y.a.total.best - x.a.total.best; });
     FD._planAll = items;
