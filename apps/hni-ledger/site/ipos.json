@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-12T11:28:26.337Z",
+  "updatedAt": "2026-12-13T03:15:26.346Z",
   "sources": [
     "NSE",
     "ipopremium.in",
@@ -81,6 +81,20 @@
       "listingDate": "2026-12-24",
       "igUrl": "https://www.investorgain.com/gmp/ujin-pharma-ipo/2308/",
       "syncedAt": "2026-12-12T11:28:26.329Z"
+    },
+    {
+      "id": "ig-carlsberg",
+      "source": "investorgain",
+      "name": "Carlsberg India",
+      "exchange": "Mainboard",
+      "type": "Mainboard",
+      "statusCode": "U",
+      "openDate": "2026-12-17",
+      "closeDate": "2026-12-21",
+      "allotmentDate": "2026-12-22",
+      "listingDate": "2026-12-24",
+      "igUrl": "https://www.investorgain.com/gmp/carlsberg-india-ipo/2343/",
+      "syncedAt": "2026-12-13T03:15:26.338Z"
     },
     {
       "id": "ig-svatantra-microfin",
