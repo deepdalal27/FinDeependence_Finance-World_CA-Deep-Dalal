@@ -83,8 +83,10 @@
     if (!FD.model || !ipo || !C.price(ipo)) return null;
     var size = ipo.issueSizeCr || ipo.sizeCr; if (!size || !ipo.openDate) return null;
     var close = ipo.closeDate || ipo.openDate, own = Math.max(1, dayDiff(ipo.openDate, close) + 1), h = histFor(ipo), sp = splitFor(ipo, h), rivals = rivalsFor(ipo);
+    var lv = liveFor(ipo, h), adv = !lv && FD.today() < ipo.openDate;
     var f = P.forecast(FD.model, { seg: segOf(ipo), sizeCr: size, g: ipo.gmp != null ? ipo.gmp / C.price(ipo) : 0, rivals: rivals, ownDays: own, open: ipo.openDate,
-      offered: sp.offered, split: sp.split, anchor: h ? h.anchor : undefined, live: liveFor(ipo, h) });
+      offered: sp.offered, split: sp.split, anchor: h ? h.anchor : undefined, live: lv, advance: adv });
+    f.advance = adv;
     f.rivals = rivals; f.splitSrc = sp.src; return f;
   };
 
@@ -124,8 +126,9 @@
     var g = (+st.gmp || 0) / (+st.price || 1);
     var rivals = st.rivals.map(function (r) { return { g: (+r.gp || 0) / 100, overlap: +r.overlap || ownDays }; });
     var sp = curSplit(), lv = curLive();
-    var f = P.forecast(m, Object.assign({ seg: st.seg, sizeCr: +st.size || 1, g: g, rivals: rivals, ownDays: ownDays, open: st.open || undefined, live: lv }, sp));
-    var unit = unitsFor(curIpoLike()), adv = P.advise(m, { seg: st.seg, price: +st.price || 0, g: g, unit: unit }, f, pl.acc, st.ipo ? pl.quotes[st.ipo] : pl.quotes._manual);
+    var advance = !lv && !!st.open && FD.today() < st.open;
+    var f = P.forecast(m, Object.assign({ seg: st.seg, sizeCr: +st.size || 1, g: g, rivals: rivals, ownDays: ownDays, open: st.open || undefined, live: lv, advance: advance }, sp));
+    var unit = unitsFor(curIpoLike()), adv = P.advise(m, { seg: st.seg, price: +st.price || 0, g: g, unit: unit, advance: advance }, f, pl.acc, st.ipo ? pl.quotes[st.ipo] : pl.quotes._manual);
     var live = FD.ipos().filter(function (i) { return i.stage === 'Open' || i.stage === 'Upcoming' || i.stage === 'Closed'; });
     var years = Array.from(new Set(rows.map(function (r) { return r.year; }))).sort();
 
@@ -157,7 +160,7 @@
     html += '<div class="calc-out"><div class="tiles">' +
       '<div class="fact pos"><small>Expected total subscription</small><b>' + tx(tot && tot.median) + '</b><span class="hint">likely ' + tx(tot && tot.p25) + ' – ' + tx(tot && tot.p75) + (f.mode === 'live' ? ' · from day-wise data' : ' · before the issue') + '</span></div>' +
       '<div class="fact"><small>Unlisted price</small><b>₹' + ((+st.price || 0) + (+st.gmp || 0)) + '</b><span class="hint">premium ₹' + (+st.gmp || 0) + ' = ' + (g * 100).toFixed(1) + '% over ₹' + (+st.price || 0) + '</span></div>' +
-      '<div class="fact"><small>Expected listing</small><b>' + pctS(L.expectedPct) + '</b><span class="hint">80% range ' + pctS(L.lowPct) + ' to ' + pctS(L.highPct) + ' · below issue ' + Math.round(L.pLoss * 100) + '%</span></div>' +
+      '<div class="fact"><small>Expected listing' + (L.advance ? ' · deciding in advance' : '') + '</small><b>' + pctS(L.expectedPct) + '</b><span class="hint">80% range ' + pctS(L.lowPct) + ' to ' + pctS(L.highPct) + ' · below issue ' + Math.round(L.pLoss * 100) + '%' + (L.advance ? ' · premium usually moves ' + pctS(L.drift.mean * 100) + ' pts by close (80%: ' + pctS((L.drift.mean - 1.2816 * L.drift.sd) * 100) + ' to ' + pctS((L.drift.mean + 1.2816 * L.drift.sd) * 100) + ')' : '') + '</span></div>' +
       '<div class="fact ' + (clashCut > 0.01 ? 'retail' : '') + '"><small>Date clash</small><b>' + (st.rivals.length ? '−' + Math.round(clashCut * 100) + '%' : 'None') + '</b><span class="hint">' + (st.rivals.length ? st.rivals.length + ' other IPO' + (st.rivals.length > 1 ? 's' : '') + ' open · effect on demand' : 'alone in its window') + '</span></div></div>';
     html += '<div class="tbl"><table class="res fc"><thead><tr><th>Category</th><th class="num">₹ Cr offered</th><th class="num">Expected</th><th class="num">Likely range</th><th class="num">Chance / application</th><th class="num">Gain if allotted</th><th class="num">Fair Kostak</th><th class="num">Fair Subject-to</th></tr></thead><tbody>' +
       CATS.map(function (c) {
@@ -233,7 +236,9 @@
       '<li>Why the split matters: a QIB book that is 55% of the issue needs almost twice the money of a 30% book to reach the same times subscribed. Fitted elasticity: ' + ['rii', 'shni', 'bhni', 'qib'].map(function (c) { var q = m.models[st.seg][c]; return q ? LBL[c] + ' ' + q.beta[1].toFixed(2) : ''; }).filter(Boolean).join(', ') + ' (' + st.seg + ').</li>' +
       '<li>Date clash: IPOs open on the same days share investor money, the higher-premium issue taking the larger share; an IPO keeps about (its share)^' + ((m.models[st.seg].rii || {}).beta || [0, 0, 0, 0, 0.5])[4].toFixed(2) + ' of its Retail demand.</li>' +
       '<li>Recent IPOs count more: weight halves every ' + Math.round(m.halfLifeDays / 30.4) + ' months (Data &amp; Settings).</li></ul></div>' +
-      '<div><h4>During the issue</h4><ul><li>Once day 1 or day 2 category subscription is in, the final figure is forecast from it (learned on ' + (m.nDays || 0) + ' past IPOs with day-wise data). This is far more precise than any pre-issue forecast.</li>' + (m.nDays ? '' : '<li>Day-wise history is being collected now; until it is in, the forecast is floored at the subscription already seen.</li>') + '</ul></div>' +
+      '<div><h4>During the issue</h4><ul><li>Subscription is back-loaded: most money, and nearly all QIB money, comes on the last day. From the end of day 2 to the final figure, past Mainboard IPOs grew a median ×3 in Retail, ×6 in sHNI, ×8 in bHNI and ×44 in QIB.</li>' +
+      '<li>So the day 1 / day 2 figure is blended with the pre-issue forecast, and only where it has proven better on past IPOs (cross-validated on ' + (m.nDays || 0) + ' IPOs with day-wise data, re-checked at every training): ' + liveSummary(m) + '.</li>' +
+      '<li>Elsewhere (QIB, and SME categories where the last-day surge is too erratic) the pre-issue forecast is kept, never below the bids already in.</li></ul></div>' +
       '<div><h4>Accuracy (walk-forward test on the last 150 IPOs)</h4><ul><li>Each IPO forecast using only IPOs that closed before it opened. Typical error before the issue: Retail ×2.1, sHNI ×2.4, bHNI ×2.4, QIB ×2.7 — the old total-size model was ×2.2, ×2.5, ×2.9, ×2.7.</li><li>The likely range shown is the middle 50% of outcomes; the chance and fair Kostak already average over that whole spread.</li></ul></div>' +
       '<div><h4>Chance of allotment (SEBI)</h4><ul><li>Retail: each winner gets one minimum lot by lottery. sHNI (₹2–10 L) and bHNI (above ₹10 L): each winner gets the minimum NII lot by lottery; any balance goes proportionately. QIB: proportionate.</li></ul></div></div></details>';
 
@@ -245,7 +250,7 @@
   function planAll(m, pl) {
     var items = FD.ipos().filter(function (i) { return (i.stage === 'Open' || i.stage === 'Upcoming') && C.price(i) && (i.issueSizeCr || i.sizeCr); }).map(function (i) {
       var f = FD.forecastIpo(i); if (!f) return null;
-      var g = i.gmp != null ? i.gmp / C.price(i) : 0, a = P.advise(m, { seg: segOf(i), price: C.price(i), g: g, unit: unitsFor(i) }, f, pl.acc, pl.quotes[i.id]);
+      var g = i.gmp != null ? i.gmp / C.price(i) : 0, a = P.advise(m, { seg: segOf(i), price: C.price(i), g: g, unit: unitsFor(i), advance: f.advance }, f, pl.acc, pl.quotes[i.id]);
       return { i: i, f: f, a: a, g: g };
     }).filter(Boolean).sort(function (x, y) { return y.a.total.best - x.a.total.best; });
     FD._planAll = items;
@@ -264,6 +269,12 @@
       }).join('') + '</tbody></table></div>' : '<p class="muted">No Upcoming or Open IPOs with a price band and issue size yet.</p>') + '</div>';
   }
 
+  // Which categories use day-wise figures, with their cross-validated typical error vs the pre-issue forecast (one day left)
+  function liveSummary(m) {
+    var out = [];
+    ['Mainboard', 'SME'].forEach(function (sg) { ['rii', 'shni', 'bhni', 'total'].forEach(function (c) { var q = ((m.live || {})[sg] || {})[c]; q = q && q[1]; if (q && q.use) out.push(sg + ' ' + LBL[c] + ' ×' + Math.exp(q.cvBlend * 0.6745).toFixed(1) + ' (pre-issue ×' + Math.exp(q.cvPre * 0.6745).toFixed(1) + ')'); }); });
+    return out.length ? 'typical error with one day left — ' + out.join(', ') : 'not enough day-wise history yet';
+  }
   function fac(c) { return (((FD.model.factors || {})[st.seg] || {})[c] || {}).f || 1; }
   function actualOdds(r, c) { var a = r.src && r.src.apps && r.src.apps[c]; return a && a.reserved > 0 && a.applied > 0 ? Math.min(1, a.reserved / a.applied) : null; }
   function rowHtml(r, odds) {

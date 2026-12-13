@@ -205,22 +205,57 @@
     return cnt ? err / cnt : Infinity;
   }
 
-  /* In-issue model: final_c from the subscription seen with L days left (L = 1 or 2; 2 also used for 3+). */
-  function liveFeatures(obs, obsTotal, g, lnCr) {
-    return [1, Math.log(Math.max(0.01, obs) + 0.05), Math.log(Math.max(0.01, obsTotal) + 0.05), Math.max(-0.3, Math.min(1.5, g || 0)), lnCr];
+  /* In-issue model. Subscription is heavily back-loaded (most money, and nearly all QIB money, comes on the last day),
+     so the figure seen on day 1 / day 2 is blended with the pre-issue forecast rather than used alone:
+        ln(final_c) = a + b·ln(day_c + 0.05) + c·mu_pre_c      (per segment, category and days left: 1, or 2 for 2+)
+     mu_pre is an out-of-fold pre-issue forecast, so the blend learns how much to trust each. The blend is used only
+     where 5-fold cross-validation shows it beats the pre-issue forecast on the same IPOs (re-decided at every training). */
+  function liveFeatures(obs, preMu) { return [1, Math.log(Math.max(0.01, obs) + 0.05), preMu]; }
+  function obsFor(d, cat) { return d[cat] != null ? d[cat] : (cat === 'shni' || cat === 'bhni') && d.nii != null ? d.nii : null; }
+  // Out-of-fold pre-issue forecasts for the rows that have day-wise data
+  function addPreMu(segRows, cat, ridge) {
+    var use = segRows.filter(function (r) { return r[cat] != null && r[cat] > 0 && r.g != null; });
+    if (!use.some(function (r) { return r.days; }) || use.length < 20) return;
+    for (var f = 0; f < 5; f++) {
+      var tr = use.filter(function (_, i) { return i % 5 !== f; }), te = use.filter(function (r, i) { return i % 5 === f && r.days; });
+      if (!te.length) continue;
+      var m = fitCat(tr, cat, ridge); if (!m) continue;
+      te.forEach(function (r) { (r.preMu = r.preMu || {})[cat] = dot(m.beta, features(r, cat)); });
+    }
   }
-  function fitLive(rows, cat, left) {
-    var X = [], y = [], use = [];
-    rows.forEach(function (r) {
-      var d = r.days; if (!d || d.length < 2 || !(r[cat] > 0) || r.g == null) return;
-      var k = d.length - 1 - left; if (k < 0) { if (left === 2 && d.length >= 2) k = 0; else return; }
-      var o = d[k][cat] != null ? d[k][cat] : (cat === 'shni' || cat === 'bhni') && d[k].nii != null ? d[k].nii : null;
-      if (o == null || d[k].total == null) return;
-      X.push(liveFeatures(o, d[k].total, r.g, Math.log(r.cr[cat] || r.sizeCr))); y.push(Math.log(Math.max(0.05, r[cat]))); use.push(r);
+  function liveRows(segRows, cat, left) {
+    var out = [];
+    segRows.forEach(function (r) {
+      var d = r.days; if (!d || d.length < 2 || !(r[cat] > 0) || !r.preMu || r.preMu[cat] == null) return;
+      var k = d.length - 1 - left; if (k < 0) return;
+      var o = obsFor(d[k], cat); if (o == null) return;
+      out.push({ x: liveFeatures(o, r.preMu[cat]), y: Math.log(Math.max(0.05, r[cat])), pre: r.preMu[cat], w: r.w == null ? 1 : r.w });
     });
-    if (use.length < 25) return null;
-    var ew = effWeights(use), b = ols(X, y, 0.3, null, ew.w), s = fitStats(X, y, b, ew.w, ew.nEff);
-    return { cat: cat, left: left, beta: b, sigma: s.sigma, n: use.length, r2: s.r2 };
+    return out;
+  }
+  function fitLive(segRows, cat, left) {
+    var D = liveRows(segRows, cat, left); if (D.length < 30) return null;
+    // 5-fold validation: blend vs the pre-issue forecast on the same IPOs
+    var eB = 0, eP = 0;
+    for (var f = 0; f < 5; f++) {
+      var tr = D.filter(function (_, i) { return i % 5 !== f; }), te = D.filter(function (_, i) { return i % 5 === f; });
+      var bf = ols(tr.map(function (v) { return v.x; }), tr.map(function (v) { return v.y; }), 0.3, null, null);
+      te.forEach(function (v) { eB += Math.pow(dot(bf, v.x) - v.y, 2); eP += Math.pow(v.pre - v.y, 2); });
+    }
+    var b = ols(D.map(function (v) { return v.x; }), D.map(function (v) { return v.y; }), 0.3, null, null);
+    var sse = D.reduce(function (s2, v) { return s2 + Math.pow(dot(b, v.x) - v.y, 2); }, 0);
+    return { cat: cat, left: left, beta: b, sigma: Math.sqrt(eB / D.length), n: D.length, cvBlend: Math.sqrt(eB / D.length), cvPre: Math.sqrt(eP / D.length), use: eB < eP * 0.9, fitSigma: Math.sqrt(sse / Math.max(1, D.length - 3)) };
+  }
+
+  /* How much the premium moves from the day before the issue opens to the close (fraction of price), per segment.
+     Measured where the history has both; defaults from the 34 IPOs seen so far when too few. */
+  var DRIFT_DEFAULT = { Mainboard: { mean: -0.009, sd: 0.045 }, SME: { mean: 0, sd: 0.083 } };
+  function fitDrift(rows, seg) {
+    var v = rows.filter(function (r) { return r.seg === seg && r.g != null && r.src && r.open; }).map(function (r) {
+      var go = gmpAt(r.src, addDays(r.open, -1)); return go == null ? null : r.g - go / r.price; }).filter(function (d) { return d != null && Math.abs(d) < 1; });
+    if (v.length < 30) return Object.assign({ n: v.length, measured: false }, DRIFT_DEFAULT[seg]);
+    var lo = quant(v, 0.1), hi = quant(v, 0.9);
+    return { mean: median(v), sd: (hi - lo) / 2.563, n: v.length, measured: true };
   }
 
   /* Listing gain vs the unlisted price premium at close: lg = a + b·g (+ normal error), per segment */
@@ -263,8 +298,8 @@
     var models = {}, live = {}, listing = {};
     SEGS.forEach(function (sg) {
       models[sg] = {}; live[sg] = {};
-      CATS.concat(['total']).forEach(function (c) { models[sg][c] = fitCat(bySeg[sg], c, ridge); live[sg][c] = { 1: fitLive(bySeg[sg], c, 1), 2: fitLive(bySeg[sg], c, 2) }; });
-      listing[sg] = fitListing(rows, sg);
+      CATS.concat(['total']).forEach(function (c) { models[sg][c] = fitCat(bySeg[sg], c, ridge); addPreMu(bySeg[sg], c, ridge); live[sg][c] = { 1: fitLive(bySeg[sg], c, 1), 2: fitLive(bySeg[sg], c, 2) }; });
+      listing[sg] = fitListing(rows, sg); listing[sg].drift = fitDrift(rows, sg);
     });
     return { version: 2, halfLifeDays: halfLife, rows: rows, lambda: best.lambda, cv: cvs, models: models, live: live, listing: listing, factors: measureFactors(history),
       features: FEAT, nDays: rows.filter(function (r) { return r.days && r.days.length >= 2; }).length, trainedAt: new Date().toISOString() };
@@ -285,6 +320,10 @@
       if (c === 'qib' && p.qib < 0.001) return;
       var m = (model.models[seg] || {})[c]; if (!m) return;
       var mu = dot(m.beta, features(r, c)), s = m.sigma, basis = 'pre-issue model', floor = 0;
+      if (x.advance && !lv) { // the premium can still move before the close: widen by its effect on demand
+        var dr = ((model.listing || {})[seg] || {}).drift || DRIFT_DEFAULT[seg], slope = m.beta[2] + 2 * m.beta[3] * Math.max(-0.3, Math.min(1.5, x.g || 0));
+        s = Math.sqrt(s * s + Math.pow(slope * dr.sd, 2)); mu += slope * dr.mean; basis = 'before the issue opens';
+      }
       if (lv) {
         var obs = lv[c] != null ? lv[c] : (c === 'shni' || c === 'bhni') ? lv.nii : null;
         if (obs != null) {
@@ -292,9 +331,9 @@
           if (left === 0) { mu = Math.log(Math.max(0.01, obs)); s = 0.03; basis = 'final day figure'; }
           else {
             var lm = ((model.live[seg] || {})[c] || {})[left >= 2 ? 2 : 1];
-            if (lm) { mu = dot(lm.beta, liveFeatures(obs, lv.total, x.g, Math.log(cr[c] || x.sizeCr))); s = lm.sigma; basis = 'day ' + (lv.day || 1) + ' subscription'; }
-            else { // no day-wise history yet: final ≥ what is already in; blend with the pre-issue model
-              mu = Math.max(mu, Math.log(Math.max(0.01, obs))); basis = 'pre-issue model, floored at day ' + (lv.day || 1);
+            if (lm && lm.use) { mu = dot(lm.beta, liveFeatures(obs, mu)); s = lm.sigma; basis = 'day ' + (lv.day || 1) + ' figure + pre-issue model'; }
+            else { // day-wise figures have not beaten the pre-issue model here (e.g. QIB, SME): keep it, floored at the bids in
+              basis = 'pre-issue model, at least day ' + (lv.day || 1) + "'s bids";
             }
           }
           out.mode = 'live';
@@ -346,8 +385,10 @@
      Listing gain per share = price × (a + b·g) from the segment's listing calibration. */
   function advise(model, ipo, f, acc, quotes) {
     var seg = ipo.seg === 'SME' ? 'SME' : 'Mainboard', L = (model.listing || {})[seg] || { a: 0, b: 1, sigma: 0.15 };
-    var g = ipo.g || 0, lg = L.a + L.b * g, gainSh = ipo.price * lg, pLoss = normCdf((0 - lg) / Math.max(0.02, L.sigma));
-    var out = { listing: { expectedPct: lg * 100, gainPerShare: gainSh, lowPct: (lg - 1.2816 * L.sigma) * 100, highPct: (lg + 1.2816 * L.sigma) * 100, pLoss: pLoss, n: L.n }, cats: {}, total: { hold: 0, best: 0 } };
+    var g = ipo.g || 0, sd = L.sigma, dr = L.drift || DRIFT_DEFAULT[seg];
+    if (ipo.advance) { g = g + dr.mean; sd = Math.sqrt(sd * sd + Math.pow(L.b * dr.sd, 2)); } // decided before the issue opens
+    var lg = L.a + L.b * g, gainSh = ipo.price * lg, pLoss = normCdf((0 - lg) / Math.max(0.02, sd));
+    var out = { listing: { expectedPct: lg * 100, gainPerShare: gainSh, lowPct: (lg - 1.2816 * sd) * 100, highPct: (lg + 1.2816 * sd) * 100, pLoss: pLoss, n: L.n, advance: !!ipo.advance, drift: dr }, cats: {}, total: { hold: 0, best: 0 } };
     ['rii', 'shni', 'bhni'].forEach(function (c) {
       var q = f.cats[c], unit = ipo.unit && ipo.unit[c], n = Math.max(0, Math.floor(+((acc || {})[c]) || 0));
       if (!q || !unit) return;

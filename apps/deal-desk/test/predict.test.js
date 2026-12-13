@@ -114,3 +114,14 @@ test('advice: Kostak vs Subject-to vs applying yourself', () => {
   assert.equal(neg.best.k, 'SKIP'); assert.equal(neg.total.best, 0);
   assert.equal(P.binomQ(10, 0.5, 0.5), 5); assert.equal(P.binomQ(4, 1, 0.1), 4); assert.equal(P.binomQ(10, 0, 0.9), 0);
 });
+
+test('deciding in advance: wider listing risk and a wider subscription range than at the close', () => {
+  const m = P.train(synth());
+  const x = { seg: 'Mainboard', sizeCr: 300, g: 0.2, rivals: [] };
+  const now = P.forecast(m, x), early = P.forecast(m, Object.assign({ advance: true }, x));
+  assert.ok(early.cats.rii.sigma > now.cats.rii.sigma);
+  const ipo = { seg: 'Mainboard', price: 100, g: 0.2, unit: { rii: 150 } };
+  const a1 = P.advise(m, ipo, now, { rii: 1 }), a2 = P.advise(m, Object.assign({ advance: true }, ipo), early, { rii: 1 });
+  assert.ok(a2.listing.highPct - a2.listing.lowPct > a1.listing.highPct - a1.listing.lowPct);
+  assert.ok(a2.listing.pLoss >= a1.listing.pLoss);
+});
