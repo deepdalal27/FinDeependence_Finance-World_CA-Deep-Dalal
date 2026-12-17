@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-17T15:45:45.399Z",
+  "updatedAt": "2026-12-17T20:30:27.866Z",
   "sources": [
     "NSE",
     "ipopremium.in",
@@ -107,10 +107,10 @@
       "syncedAt": "2026-12-16T12:51:42.050Z"
     },
     {
-      "id": "ig-anjali-labtech",
-      "source": "investorgain",
-      "name": "Anjali Labtech",
-      "exchange": "Mainboard",
+      "id": "nse-ANJALILAB",
+      "source": "NSE",
+      "name": "Anjali Labtech Limited",
+      "exchange": "NSE, BSE",
       "type": "Mainboard",
       "statusCode": "U",
       "openDate": "2026-12-18",
@@ -118,9 +118,12 @@
       "allotmentDate": "2026-12-23",
       "listingDate": "2026-12-28",
       "igUrl": "https://www.investorgain.com/gmp/anjali-labtech-ipo/2040/",
-      "syncedAt": "2026-12-15T05:36:56.967Z",
+      "syncedAt": "2026-12-17T20:30:27.327Z",
       "priceHigh": 539,
-      "lotSize": 27
+      "lotSize": 27,
+      "symbol": "ANJALILAB",
+      "priceLow": 512,
+      "registrar": "MUFG Intime India Private Limited"
     },
     {
       "id": "ig-ndr-invit-trust-invit",
