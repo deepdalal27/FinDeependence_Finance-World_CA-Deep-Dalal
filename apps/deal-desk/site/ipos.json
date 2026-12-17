@@ -1,9 +1,9 @@
 {
  "updatedAt": "2026-12-17T16:04:39.331Z",
- "checkedAt": "2026-12-17T16:04:39.331Z",
- "today": "2026-12-17",
+ "checkedAt": "2026-12-17T20:32:10.297Z",
+ "today": "2026-12-18",
  "notes": [
-  "NSE: NSE unreachable: The operation was aborted due to timeout; The operation was aborted due to timeout",
+  "NSE: NSE unreachable: NSE 403 /ipo-current-issue; NSE 403 /all-upcoming-issues?category=ipo",
   "ipopremium list: bot check shown, skipped"
  ],
  "ipos": [
