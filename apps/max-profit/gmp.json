@@ -1,6 +1,6 @@
 {
  "source": "https://www.ipopremium.in/",
- "updated": "2026-12-17T23:58:16+00:00",
+ "updated": "2026-12-18T05:02:36+00:00",
  "ipos": [
   {
    "src": 1489,
@@ -12,7 +12,7 @@
    "lot": 53,
    "gmp": 0.0,
    "gmpPct": 0.0,
-   "issueCr": 453.36,
+   "issueCr": 453.0,
    "open": "2026-12-28",
    "close": "2026-12-30",
    "allot": "2026-12-31",
@@ -67,8 +67,8 @@
    "priceLow": 93.0,
    "priceHigh": 98.0,
    "lot": 153,
-   "gmp": 124.5,
-   "gmpPct": 127.04,
+   "gmp": 124.0,
+   "gmpPct": 126.53,
    "issueCr": 3409.5,
    "open": "2026-12-22",
    "close": "2026-12-24",
@@ -143,16 +143,20 @@
    "priceLow": 512.0,
    "priceHigh": 539.0,
    "lot": 27,
-   "gmp": 846.0,
-   "gmpPct": 156.96,
+   "gmp": 849.0,
+   "gmpPct": 157.51,
    "issueCr": 1100.0,
    "open": "2026-12-18",
    "close": "2026-12-22",
    "allot": "2026-12-23",
    "listing": "2026-12-28",
-   "subs": 0,
-   "qibCr": "",
-   "mfCr": ""
+   "subs": 0.0,
+   "qibCr": 220.0,
+   "mfCr": 0.0,
+   "maxQibSh": 14285714,
+   "maxQibSrc": "ipopremium (estimate)",
+   "subsSrc": "Chittorgarh",
+   "subsAt": "18-Dec-2026 10:29"
   },
   {
    "src": 1486,
@@ -169,9 +173,13 @@
    "close": "2026-12-22",
    "allot": "2026-12-28",
    "listing": "2026-12-31",
-   "subs": 0,
-   "qibCr": "",
-   "mfCr": ""
+   "subs": 0.0,
+   "qibCr": 225.0,
+   "mfCr": "",
+   "maxQibSh": 28448291,
+   "maxQibSrc": "ipopremium (estimate)",
+   "subsSrc": "Chittorgarh",
+   "subsAt": "18-Dec-2026 10:15"
   },
   {
    "src": 1487,
@@ -188,9 +196,13 @@
    "close": "2026-12-22",
    "allot": "2026-12-23",
    "listing": "2026-12-28",
-   "subs": 0,
-   "qibCr": "",
-   "mfCr": ""
+   "subs": 0.0,
+   "qibCr": 3.56,
+   "mfCr": "",
+   "maxQibSh": 1670400,
+   "maxQibSrc": "ipopremium (estimate)",
+   "subsSrc": "Chittorgarh",
+   "subsAt": "18-Dec-2026 10:29"
   },
   {
    "src": 1485,
@@ -213,7 +225,7 @@
    "maxQibSh": 13405980,
    "maxQibSrc": "ipopremium (estimate)",
    "subsSrc": "Chittorgarh",
-   "subsAt": "17-Dec-2026 17:06"
+   "subsAt": "18-Dec-2026 10:29"
   },
   {
    "src": 1488,
@@ -236,7 +248,7 @@
    "maxQibSh": 5541600,
    "maxQibSrc": "ipopremium (estimate)",
    "subsSrc": "Chittorgarh",
-   "subsAt": "17-Dec-2026 17:54"
+   "subsAt": "18-Dec-2026 10:30"
   },
   {
    "src": 1450,
@@ -259,7 +271,7 @@
    "maxQibSh": 10917909,
    "maxQibSrc": "ipopremium (estimate)",
    "subsSrc": "Chittorgarh",
-   "subsAt": "17-Dec-2026 17:06"
+   "subsAt": "18-Dec-2026 10:29"
   },
   {
    "src": 1484,
@@ -282,7 +294,7 @@
    "maxQibSh": 2621500,
    "maxQibSrc": "ipopremium (estimate)",
    "subsSrc": "Chittorgarh",
-   "subsAt": "17-Dec-2026 17:06"
+   "subsAt": "18-Dec-2026 10:29"
   },
   {
    "src": 1475,
@@ -292,8 +304,8 @@
    "priceLow": 404.0,
    "priceHigh": 425.0,
    "lot": 35,
-   "gmp": 531.0,
-   "gmpPct": 124.94,
+   "gmp": 527.0,
+   "gmpPct": 124.0,
    "issueCr": 3672.8,
    "open": "2026-12-17",
    "close": "2026-12-21",
@@ -305,7 +317,7 @@
    "maxQibSh": 60493222,
    "maxQibSrc": "ipopremium (estimate)",
    "subsSrc": "Chittorgarh",
-   "subsAt": "17-Dec-2026 17:06"
+   "subsAt": "18-Dec-2026 10:29"
   },
   {
    "src": 1476,
@@ -328,7 +340,7 @@
    "maxQibSh": 135030909,
    "maxQibSrc": "ipopremium (estimate)",
    "subsSrc": "Chittorgarh",
-   "subsAt": "17-Dec-2026 17:06"
+   "subsAt": "18-Dec-2026 10:29"
   },
   {
    "src": 1482,
@@ -351,7 +363,7 @@
    "maxQibSh": 41319446,
    "maxQibSrc": "ipopremium (estimate)",
    "subsSrc": "Chittorgarh",
-   "subsAt": "17-Dec-2026 17:06"
+   "subsAt": "18-Dec-2026 10:29"
   },
   {
    "src": 1478,
