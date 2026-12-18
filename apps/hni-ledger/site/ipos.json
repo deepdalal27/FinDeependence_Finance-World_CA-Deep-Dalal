@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-18T05:06:13.226Z",
+  "updatedAt": "2026-12-18T11:14:52.927Z",
   "sources": [
     "NSE",
     "ipopremium.in",
@@ -119,6 +119,21 @@
       "listingDate": "2026-12-29",
       "igUrl": "https://www.investorgain.com/gmp/ecofuel-systems-india-ipo/1634/",
       "syncedAt": "2026-12-16T12:51:42.050Z"
+    },
+    {
+      "id": "nse-ECOFUEL",
+      "source": "NSE",
+      "symbol": "ECOFUEL",
+      "name": "Eco Fuel Systems (India) Limited",
+      "type": "SME",
+      "openDate": "2026-12-21",
+      "closeDate": "2026-12-23",
+      "priceLow": 102,
+      "priceHigh": 108,
+      "lotSize": 1200,
+      "registrar": "Skyline Financial Services Private Limited",
+      "exchange": "NSE SME",
+      "syncedAt": "2026-12-18T11:14:52.474Z"
     },
     {
       "id": "nse-ANJALILAB",
