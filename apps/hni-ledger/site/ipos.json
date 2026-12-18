@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-17T20:30:27.866Z",
+  "updatedAt": "2026-12-18T05:06:13.226Z",
   "sources": [
     "NSE",
     "ipopremium.in",
@@ -10,6 +10,20 @@
   ],
   "meta": {},
   "ipos": [
+    {
+      "id": "ig-transline-technologies",
+      "source": "investorgain",
+      "name": "Transline Technologies",
+      "exchange": "Mainboard",
+      "type": "Mainboard",
+      "statusCode": "U",
+      "igUrl": "https://www.investorgain.com/gmp/transline-technologies-ipo/1863/",
+      "syncedAt": "2026-12-18T05:06:13.216Z",
+      "openDate": "2026-12-28",
+      "closeDate": "2026-12-30",
+      "allotmentDate": "2026-12-31",
+      "listingDate": "2027-01-04"
+    },
     {
       "id": "ig-supreet-chemicals",
       "source": "investorgain",
@@ -131,13 +145,13 @@
       "name": "NDR InvIT Trust InvIT",
       "exchange": "Mainboard",
       "type": "Mainboard",
-      "statusCode": "U",
+      "statusCode": "O",
       "openDate": "2026-12-18",
       "closeDate": "2026-12-22",
       "allotmentDate": "2026-12-28",
       "listingDate": "2026-12-31",
       "igUrl": "https://www.investorgain.com/gmp/ndr-invit-trust-invit/2390/",
-      "syncedAt": "2026-12-15T05:36:56.967Z",
+      "syncedAt": "2026-12-18T05:06:13.216Z",
       "priceHigh": 145,
       "lotSize": 103
     },
@@ -147,7 +161,7 @@
       "name": "Apar Advertisers",
       "exchange": "BSE SME",
       "type": "SME",
-      "statusCode": "U",
+      "statusCode": "O",
       "priceHigh": 75,
       "lotSize": 1600,
       "openDate": "2026-12-18",
@@ -155,7 +169,7 @@
       "allotmentDate": "2026-12-23",
       "listingDate": "2026-12-28",
       "igUrl": "https://www.investorgain.com/gmp/apar-advertisers-ipo/2350/",
-      "syncedAt": "2026-12-14T08:14:22.093Z"
+      "syncedAt": "2026-12-18T05:06:13.216Z"
     },
     {
       "id": "nse-APPLCONTNR",
@@ -1409,16 +1423,6 @@
       "listingDate": "2026-10-21",
       "igUrl": "https://www.investorgain.com/gmp/hd-fire-protect-ipo/1902/",
       "syncedAt": "2026-11-05T08:44:58.607Z"
-    },
-    {
-      "id": "ig-transline-technologies",
-      "source": "investorgain",
-      "name": "Transline Technologies",
-      "exchange": "Mainboard",
-      "type": "Mainboard",
-      "statusCode": "U",
-      "igUrl": "https://www.investorgain.com/gmp/transline-technologies-ipo/1863/",
-      "syncedAt": "2026-12-16T12:51:42.049Z"
     }
   ]
 }
