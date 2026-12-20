@@ -1,6 +1,6 @@
 {
  "source": "https://www.ipopremium.in/",
- "updated": "2026-12-20T17:46:01+00:00",
+ "updated": "2026-12-20T20:49:10+00:00",
  "ipos": [
   {
    "src": 1489,
@@ -101,7 +101,7 @@
    "src": 1490,
    "name": "Ecofuel Systems Ltd",
    "exch": "NSE SME",
-   "status": "upcoming",
+   "status": "open",
    "priceLow": 102.0,
    "priceHigh": 108.0,
    "lot": 1200,
@@ -120,7 +120,7 @@
    "src": 1491,
    "name": "Neptune Holidays Ltd.",
    "exch": "BSE SME",
-   "status": "upcoming",
+   "status": "open",
    "priceLow": 68.0,
    "priceHigh": 72.0,
    "lot": 1600,
