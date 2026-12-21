@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-21T01:58:58.635Z",
+  "updatedAt": "2026-12-21T08:45:39.482Z",
   "sources": [
     "NSE",
     "ipopremium.in",
@@ -18,11 +18,29 @@
       "type": "Mainboard",
       "statusCode": "U",
       "igUrl": "https://www.investorgain.com/gmp/transline-technologies-ipo/1863/",
-      "syncedAt": "2026-12-18T05:06:13.216Z",
+      "syncedAt": "2026-12-21T08:45:39.475Z",
       "openDate": "2026-12-28",
       "closeDate": "2026-12-30",
       "allotmentDate": "2026-12-31",
-      "listingDate": "2027-01-04"
+      "listingDate": "2027-01-04",
+      "priceHigh": 265,
+      "lotSize": 56
+    },
+    {
+      "id": "ig-conceptia-technologies",
+      "source": "investorgain",
+      "name": "Conceptia Technologies",
+      "exchange": "NSE SME",
+      "type": "SME",
+      "statusCode": "U",
+      "priceHigh": 81,
+      "lotSize": 1600,
+      "openDate": "2026-12-28",
+      "closeDate": "2026-12-30",
+      "allotmentDate": "2026-12-31",
+      "listingDate": "2027-01-04",
+      "igUrl": "https://www.investorgain.com/gmp/conceptia-technologies-ipo/2488/",
+      "syncedAt": "2026-12-21T08:45:39.475Z"
     },
     {
       "id": "ig-supreet-chemicals",
