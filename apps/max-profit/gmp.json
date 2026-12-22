@@ -1,6 +1,6 @@
 {
  "source": "https://www.ipopremium.in/",
- "updated": "2026-12-22T09:56:37+00:00",
+ "updated": "2026-12-22T17:28:22+00:00",
  "ipos": [
   {
    "src": 1498,
@@ -112,11 +112,11 @@
    "close": "2026-12-24",
    "allot": "2026-12-28",
    "listing": "2026-12-30",
-   "subs": 0.56,
+   "subs": 0.74,
    "qibCr": "",
    "mfCr": "",
    "subsSrc": "Chittorgarh",
-   "subsAt": "22-Dec-2026 15:24"
+   "subsAt": "22-Dec-2026 17:06"
   },
   {
    "src": 1493,
@@ -137,7 +137,7 @@
    "qibCr": "",
    "mfCr": "",
    "subsSrc": "Chittorgarh",
-   "subsAt": "22-Dec-2026 15:24"
+   "subsAt": "22-Dec-2026 17:06"
   },
   {
    "src": 1362,
@@ -154,11 +154,11 @@
    "close": "2026-12-24",
    "allot": "2026-12-28",
    "listing": "2026-12-30",
-   "subs": 1.41,
+   "subs": 1.42,
    "qibCr": "",
    "mfCr": "",
    "subsSrc": "Chittorgarh",
-   "subsAt": "22-Dec-2026 15:24"
+   "subsAt": "22-Dec-2026 17:07"
   },
   {
    "src": 1491,
@@ -179,7 +179,7 @@
    "qibCr": "",
    "mfCr": "",
    "subsSrc": "Chittorgarh",
-   "subsAt": "22-Dec-2026 15:24"
+   "subsAt": "22-Dec-2026 17:06"
   },
   {
    "src": 1490,
@@ -200,13 +200,13 @@
    "qibCr": "",
    "mfCr": "",
    "subsSrc": "Chittorgarh",
-   "subsAt": "22-Dec-2026 15:24"
+   "subsAt": "22-Dec-2026 17:54"
   },
   {
    "src": 1477,
    "name": "Anjali Labtech Ltd",
    "exch": "Mainboard",
-   "status": "open",
+   "status": "closed",
    "priceLow": 512.0,
    "priceHigh": 539.0,
    "lot": 27,
@@ -217,17 +217,17 @@
    "close": "2026-12-22",
    "allot": "2026-12-23",
    "listing": "2026-12-28",
-   "subs": 215.6,
+   "subs": 238.53,
    "qibCr": "",
    "mfCr": "",
    "subsSrc": "Chittorgarh",
-   "subsAt": "22-Dec-2026 15:24"
+   "subsAt": "22-Dec-2026 17:46"
   },
   {
    "src": 1487,
    "name": "Apar Advertisers Ltd",
    "exch": "BSE SME",
-   "status": "open",
+   "status": "closed",
    "priceLow": 71.0,
    "priceHigh": 75.0,
    "lot": 1600,
@@ -238,17 +238,17 @@
    "close": "2026-12-22",
    "allot": "2026-12-23",
    "listing": "2026-12-28",
-   "subs": 3.9,
+   "subs": 4.93,
    "qibCr": "",
    "mfCr": "",
    "subsSrc": "Chittorgarh",
-   "subsAt": "22-Dec-2026 15:24"
+   "subsAt": "22-Dec-2026 17:54"
   },
   {
    "src": 1486,
    "name": "NDR InvIT Trust",
    "exch": "Invit",
-   "status": "open",
+   "status": "closed",
    "priceLow": 144.0,
    "priceHigh": 145.0,
    "lot": 103,
@@ -259,11 +259,11 @@
    "close": "2026-12-22",
    "allot": "2026-12-28",
    "listing": "2026-12-31",
-   "subs": 1.12,
+   "subs": 1.69,
    "qibCr": "",
    "mfCr": "",
    "subsSrc": "Chittorgarh",
-   "subsAt": "22-Dec-2026 15:15"
+   "subsAt": "22-Dec-2026 17:00"
   },
   {
    "src": 1450,
