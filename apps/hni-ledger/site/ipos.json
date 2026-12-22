@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-21T18:51:58.684Z",
+  "updatedAt": "2026-12-22T07:54:48.432Z",
   "sources": [
     "NSE",
     "ipopremium.in",
@@ -41,6 +41,38 @@
       "listingDate": "2027-01-04",
       "igUrl": "https://www.investorgain.com/gmp/conceptia-technologies-ipo/2488/",
       "syncedAt": "2026-12-21T08:45:39.475Z"
+    },
+    {
+      "id": "ig-oswal-cables",
+      "source": "investorgain",
+      "name": "Oswal Cables",
+      "exchange": "Mainboard",
+      "type": "Mainboard",
+      "statusCode": "U",
+      "priceHigh": 106,
+      "lotSize": 141,
+      "openDate": "2026-12-28",
+      "closeDate": "2026-12-30",
+      "allotmentDate": "2026-12-31",
+      "listingDate": "2027-01-04",
+      "igUrl": "https://www.investorgain.com/gmp/oswal-cables-ipo/1942/",
+      "syncedAt": "2026-12-22T07:54:48.424Z"
+    },
+    {
+      "id": "ig-shriram-food-industry",
+      "source": "investorgain",
+      "name": "Shriram Food Industry",
+      "exchange": "Mainboard",
+      "type": "Mainboard",
+      "statusCode": "U",
+      "priceHigh": 57,
+      "lotSize": 260,
+      "openDate": "2026-12-28",
+      "closeDate": "2026-12-30",
+      "allotmentDate": "2026-12-31",
+      "listingDate": "2027-01-04",
+      "igUrl": "https://www.investorgain.com/gmp/shriram-food-industry-ipo/1893/",
+      "syncedAt": "2026-12-22T07:54:48.424Z"
     },
     {
       "id": "nse-SUPREET",
@@ -105,7 +137,7 @@
       "name": "Maharaja Polyfab",
       "exchange": "BSE SME",
       "type": "SME",
-      "statusCode": "U",
+      "statusCode": "O",
       "priceHigh": 84,
       "lotSize": 1600,
       "openDate": "2026-12-22",
@@ -113,7 +145,7 @@
       "allotmentDate": "2026-12-28",
       "listingDate": "2026-12-30",
       "igUrl": "https://www.investorgain.com/gmp/maharaja-polyfab-ipo/2417/",
-      "syncedAt": "2026-12-17T08:48:27.734Z"
+      "syncedAt": "2026-12-22T07:54:48.424Z"
     },
     {
       "id": "ig-neptune-holidays",
@@ -187,13 +219,13 @@
       "name": "NDR InvIT Trust InvIT",
       "exchange": "Mainboard",
       "type": "Mainboard",
-      "statusCode": "O",
+      "statusCode": "CT",
       "openDate": "2026-12-18",
       "closeDate": "2026-12-22",
       "allotmentDate": "2026-12-28",
       "listingDate": "2026-12-31",
       "igUrl": "https://www.investorgain.com/gmp/ndr-invit-trust-invit/2390/",
-      "syncedAt": "2026-12-18T05:06:13.216Z",
+      "syncedAt": "2026-12-22T07:54:48.424Z",
       "priceHigh": 145,
       "lotSize": 103
     },
@@ -203,7 +235,7 @@
       "name": "Apar Advertisers",
       "exchange": "BSE SME",
       "type": "SME",
-      "statusCode": "O",
+      "statusCode": "CT",
       "priceHigh": 75,
       "lotSize": 1600,
       "openDate": "2026-12-18",
@@ -211,7 +243,7 @@
       "allotmentDate": "2026-12-23",
       "listingDate": "2026-12-28",
       "igUrl": "https://www.investorgain.com/gmp/apar-advertisers-ipo/2350/",
-      "syncedAt": "2026-12-18T05:06:13.216Z"
+      "syncedAt": "2026-12-22T07:54:48.424Z"
     },
     {
       "id": "nse-APPLCONTNR",
