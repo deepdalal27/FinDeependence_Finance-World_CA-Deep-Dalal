@@ -1,6 +1,6 @@
 {
  "source": "https://www.ipopremium.in/",
- "updated": "2026-12-23T09:14:02+00:00",
+ "updated": "2026-12-23T16:45:02+00:00",
  "ipos": [
   {
    "src": 1498,
@@ -135,7 +135,7 @@
    "qibCr": "",
    "mfCr": "",
    "subsSrc": "Chittorgarh",
-   "subsAt": "23-Dec-2026 14:39"
+   "subsAt": "23-Dec-2026 17:07"
   },
   {
    "src": 1493,
@@ -156,7 +156,7 @@
    "qibCr": "",
    "mfCr": "",
    "subsSrc": "Chittorgarh",
-   "subsAt": "23-Dec-2026 14:39"
+   "subsAt": "23-Dec-2026 17:07"
   },
   {
    "src": 1362,
@@ -173,17 +173,17 @@
    "close": "2026-12-24",
    "allot": "2026-12-28",
    "listing": "2026-12-30",
-   "subs": 1.79,
+   "subs": 2.03,
    "qibCr": "",
    "mfCr": "",
    "subsSrc": "Chittorgarh",
-   "subsAt": "23-Dec-2026 14:39"
+   "subsAt": "23-Dec-2026 17:07"
   },
   {
    "src": 1490,
    "name": "Ecofuel Systems Ltd",
    "exch": "NSE SME",
-   "status": "open",
+   "status": "closed",
    "priceLow": 102.0,
    "priceHigh": 108.0,
    "lot": 1200,
@@ -198,13 +198,13 @@
    "qibCr": "",
    "mfCr": "",
    "subsSrc": "Chittorgarh",
-   "subsAt": "23-Dec-2026 14:39"
+   "subsAt": "23-Dec-2026 17:54"
   },
   {
    "src": 1491,
    "name": "Neptune Holidays Ltd.",
    "exch": "BSE SME",
-   "status": "open",
+   "status": "closed",
    "priceLow": 68.0,
    "priceHigh": 72.0,
    "lot": 1600,
@@ -219,7 +219,7 @@
    "qibCr": "",
    "mfCr": "",
    "subsSrc": "Chittorgarh",
-   "subsAt": "23-Dec-2026 14:39"
+   "subsAt": "23-Dec-2026 17:54"
   },
   {
    "src": 1477,
