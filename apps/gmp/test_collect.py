@@ -122,7 +122,9 @@ class OneFigure(unittest.TestCase):
         self.assertEqual(sorted(d["ipos"][0]["used"]), ["alphave", "ipogmpradar"])
 
     def test_listing_stops_the_gmp(self):
-        d = C.update({}, {"ipoindiahub": [row("Ujin Pharma", 6.5, 116, listed=True)]}, T0)
+        end = row("Ujin Pharma", 6.5, 116, listed=True)
+        self.assertEqual(C.update({}, {"ipoindiahub": [end]}, T0)["ipos"], [])   # one tracker's memory is not enough
+        d = C.update({}, {"ipoindiahub": [end], "theipolist": [end]}, T0)
         e = d["ipos"][0]
         self.assertEqual((e["gmp"], e["final"], e["at"]), (6.5, True, "2026-12-23T12:00:00Z"))
         d = C.update(d, {"alphave": [row("Ujin Pharma", 99, 116)]}, T0 + dt.timedelta(hours=1))

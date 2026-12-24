@@ -345,8 +345,10 @@ def update(old, pages, now):
         if done:
             e["final"] = True   # trading has started: this is the last figure before listing
         g, used = settle(live.get(i, {}), weight, now)
-        if done and e["gmp"] is None:   # listed before we ever read it: the trackers' last figure
+        if done and e["gmp"] is None:   # listed before we ever read it: the trackers' last figure, if two of them have one
             g, used = settle(last.get(i, {}), weight, now)
+            if len(used) < 2:   # the desks' own record is better than one tracker's memory
+                g = None
         if g is not None:
             now_by = {k: r["gmp"] for k, r in (last if done else live)[i].items()}
             at = stamp
