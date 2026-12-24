@@ -909,8 +909,7 @@
     "closeDate": "investorgain",
     "allotmentDate": "investorgain",
     "listingDate": "investorgain",
-    "subTotal": "investorgain",
-    "gmp": "live"
+    "subTotal": "investorgain"
    },
    "name": "Alps Digital Devices",
    "exchange": "NSE SME",
@@ -923,15 +922,7 @@
    "allotmentDate": "2026-12-18",
    "listingDate": "2026-12-22",
    "updatedAt": "2026-12-17T16:04:39.331Z",
-   "subTotal": 21.92,
-   "gmp": 2,
-   "gmpHistory": [
-    {
-     "t": "2026-12-21 12:00",
-     "g": 2
-    }
-   ],
-   "gmpNote": "1 tracker · last before listing"
+   "subTotal": 21.92
   },
   {
    "id": "ipo-meta-tech-ventures",
@@ -947,7 +938,7 @@
     "closeDate": "investorgain",
     "allotmentDate": "investorgain",
     "listingDate": "investorgain",
-    "gmp": "live",
+    "gmp": "investorgain",
     "subTotal": "investorgain"
    },
    "name": "Meta Tech Ventures",
@@ -961,19 +952,14 @@
    "allotmentDate": "2026-12-18",
    "listingDate": "2026-12-22",
    "updatedAt": "2026-12-17T16:04:39.331Z",
-   "gmp": 4,
+   "gmp": 8,
    "subTotal": 64.52,
    "gmpHistory": [
     {
      "t": "2026-12-15 22:56",
      "g": 8
-    },
-    {
-     "t": "2026-12-21 12:00",
-     "g": 4
     }
-   ],
-   "gmpNote": "1 tracker · last before listing"
+   ]
   },
   {
    "id": "ipo-dasra-healthcare",
@@ -1056,7 +1042,7 @@
     "closeDate": "investorgain",
     "allotmentDate": "investorgain",
     "listingDate": "investorgain",
-    "gmp": "live",
+    "gmp": "investorgain",
     "priceHigh": "investorgain",
     "lotSize": "investorgain",
     "issueSizeCr": "investorgain",
@@ -1122,14 +1108,9 @@
     {
      "t": "2026-12-16 22:20",
      "g": 49
-    },
-    {
-     "t": "2026-12-17 12:00",
-     "g": 49
     }
    ],
-   "subTotal": 132.64,
-   "gmpNote": "1 tracker · last before listing"
+   "subTotal": 132.64
   },
   {
    "id": "ipo-oyo",
@@ -2338,7 +2319,7 @@
     "name": "investorgain",
     "exchange": "investorgain",
     "type": "investorgain",
-    "gmp": "live",
+    "gmp": "investorgain",
     "priceHigh": "investorgain",
     "lotSize": "investorgain",
     "issueSizeCr": "investorgain",
@@ -2351,7 +2332,7 @@
    "name": "Encube Ethicals",
    "exchange": "Mainboard",
    "type": "Mainboard",
-   "gmp": 230,
+   "gmp": 213,
    "priceHigh": 657,
    "lotSize": 22,
    "issueSizeCr": 2830.79,
@@ -2413,13 +2394,16 @@
      "g": 233
     },
     {
-     "t": "2026-12-09 12:00",
-     "g": 230
+     "t": "2026-12-09 16:27",
+     "g": 222
+    },
+    {
+     "t": "2026-12-10 06:26",
+     "g": 213
     }
    ],
    "updatedAt": "2026-12-10T06:26:11.845Z",
-   "subTotal": 85.96,
-   "gmpNote": "1 tracker · last before listing"
+   "subTotal": 85.96
   },
   {
    "id": "ipo-monomark-engineering",
@@ -3002,7 +2986,7 @@
     "closeDate": "investorgain",
     "allotmentDate": "investorgain",
     "listingDate": "investorgain",
-    "gmp": "live",
+    "gmp": "investorgain",
     "subTotal": "investorgain"
    },
    "name": "Watrana Rentals",
@@ -3067,12 +3051,11 @@
      "g": 22
     },
     {
-     "t": "2026-11-26 12:00",
+     "t": "2026-11-26 21:55",
      "g": 23
     }
    ],
-   "subTotal": 150.48,
-   "gmpNote": "1 tracker · last before listing"
+   "subTotal": 150.48
   },
   {
    "id": "ipo-mahanadi-coalfields",
@@ -3081,7 +3064,7 @@
     "name": "investorgain",
     "exchange": "investorgain",
     "type": "investorgain",
-    "gmp": "live",
+    "gmp": "investorgain",
     "priceHigh": "investorgain",
     "openDate": "investorgain",
     "closeDate": "investorgain",
@@ -3162,15 +3145,18 @@
      "g": 0.2
     },
     {
-     "t": "2026-11-26 12:00",
+     "t": "2026-11-26 12:18",
+     "g": 0.75
+    },
+    {
+     "t": "2026-11-26 21:55",
      "g": 0.7
     }
    ],
    "updatedAt": "2026-11-26T21:55:04.118Z",
    "lotSize": 110,
    "issueSizeCr": 8981.12,
-   "subTotal": 1.52,
-   "gmpNote": "1 tracker · last before listing"
+   "subTotal": 1.52
   },
   {
    "id": "ipo-crystal-crop-protection",
@@ -3179,7 +3165,7 @@
     "name": "investorgain",
     "exchange": "investorgain",
     "type": "investorgain",
-    "gmp": "live",
+    "gmp": "investorgain",
     "priceHigh": "investorgain",
     "lotSize": "investorgain",
     "issueSizeCr": "investorgain",
@@ -3263,12 +3249,15 @@
      "g": 19
     },
     {
-     "t": "2026-11-25 12:00",
+     "t": "2026-11-25 12:43",
+     "g": 18
+    },
+    {
+     "t": "2026-11-25 22:27",
      "g": 17
     }
    ],
-   "subTotal": 17.68,
-   "gmpNote": "1 tracker · last before listing"
+   "subTotal": 17.68
   },
   {
    "id": "ipp-1432",
