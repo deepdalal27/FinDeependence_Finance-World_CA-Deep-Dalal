@@ -1,6 +1,6 @@
 {
  "source": "https://www.ipopremium.in/",
- "updated": "2026-12-24T01:56:46+00:00",
+ "updated": "2026-12-24T08:36:23+00:00",
  "ipos": [
   {
    "src": 1498,
@@ -85,7 +85,7 @@
    "status": "upcoming",
    "priceLow": 252.0,
    "priceHigh": 265.0,
-   "lot": 53,
+   "lot": 56,
    "gmp": 0.0,
    "gmpPct": 0.0,
    "issueCr": 429.07,
@@ -131,11 +131,11 @@
    "close": "2026-12-24",
    "allot": "2026-12-28",
    "listing": "2026-12-30",
-   "subs": 1.0,
+   "subs": 1.01,
    "qibCr": "",
    "mfCr": "",
    "subsSrc": "Chittorgarh",
-   "subsAt": "23-Dec-2026 17:07"
+   "subsAt": "24-Dec-2026 14:04"
   },
   {
    "src": 1493,
@@ -152,11 +152,11 @@
    "close": "2026-12-24",
    "allot": "2026-12-28",
    "listing": "2026-12-30",
-   "subs": 0.0,
+   "subs": 1.35,
    "qibCr": "",
    "mfCr": "",
    "subsSrc": "Chittorgarh",
-   "subsAt": "23-Dec-2026 17:07"
+   "subsAt": "24-Dec-2026 14:04"
   },
   {
    "src": 1362,
@@ -173,11 +173,11 @@
    "close": "2026-12-24",
    "allot": "2026-12-28",
    "listing": "2026-12-30",
-   "subs": 2.03,
+   "subs": 3.63,
    "qibCr": "",
    "mfCr": "",
    "subsSrc": "Chittorgarh",
-   "subsAt": "23-Dec-2026 17:07"
+   "subsAt": "24-Dec-2026 14:04"
   },
   {
    "src": 1490,
