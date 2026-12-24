@@ -53,6 +53,7 @@ HALF_AFTER = 30     # hours without any change, while others moved: half weight
 FROZEN_AFTER = 72   # hours without any change, while others moved: ignored
 ROW_MAX_AGE = 36    # hours: a row that carries its own, older time is ignored
 KEEP_DAYS = 45      # keep an IPO this long after it lists
+ALL_ZERO_ROWS = 5   # a page with this many IPOs and 0 for each has a blank column, not a reading
 MIN_GAP = 8         # minutes: several data jobs can finish together, the trackers are read once
 HIST_MAX = 120
 
@@ -308,37 +309,33 @@ def update(old, pages, now):
     before = {s["id"]: s for s in old.get("sources", [])}
     ipos = known_ipos(now.astimezone(IST).date())
     was = old.get("ipos", [])
-    for x in was:   # IPOs only the trackers know, or that have left the desks' feeds
+    for x in was:   # IPOs that have left the desks' feeds
         if not any(same(x, y) for y in ipos):
             ipos.append({k: x.get(k) for k in ("key", "name", "board", "price", "open", "close", "listing")})
-    live, last, moved = {}, {}, set()
+    live, last, sources = {}, {}, []
     prev = lambda i: next((x for x in was if same(x, ipos[i])), {})
-    for sid, rows in pages.items():
-        if isinstance(rows, str):
-            continue
-        for r in rows:
+    for sid, name, url, weight in SOURCES:
+        s, rows = before.get(sid, {}), pages.get(sid, "not read")
+        note, now_rows, moved = (rows if isinstance(rows, str) else ""), {}, False
+        for r in [] if note else rows:
+            # The desks' own feeds decide what is an IPO: trackers also list old and only rumoured issues.
             me = {"key": key(r["name"]), "price": r["price"]}
             i = next((n for n, y in enumerate(ipos) if y["key"] == me["key"]), None)
             if i is None:
                 i = next((n for n, y in enumerate(ipos) if same(me, y)), None)
-            if i is None:
-                if r["listed"] or not me["key"]:
-                    continue
-                i = len(ipos)
-                ipos.append({"key": me["key"], "name": r["name"], "board": "SME" if r["sme"] else "Mainboard", "price": r["price"],
-                             "open": None, "close": None, "listing": None})
-            (last if r["listed"] else live).setdefault(i, {}).setdefault(sid, r)
+            if i is not None and (r["listed"] or is_listed(ipos[i], now)):
+                last.setdefault(i, {}).setdefault(sid, r)
+            elif i is not None:
+                now_rows.setdefault(i, r)
+        if len(now_rows) >= ALL_ZERO_ROWS and not any(r["gmp"] for r in now_rows.values()):
+            now_rows, note = {}, "every figure is 0, read as blank"
+        for i, r in now_rows.items():
+            live.setdefault(i, {})[sid] = r
             seen = prev(i).get("by", {}).get(sid)
-            if not r["listed"] and before.get(sid) and seen != r["gmp"] and (seen is not None or r["gmp"]):
-                moved.add(sid)
-    sources = []
-    for sid, name, url, weight in SOURCES:
-        s, rows = before.get(sid, {}), pages.get(sid, "not read")
-        ok = not isinstance(rows, str)
-        n = sum(1 for r in rows if not r["listed"]) if ok else 0
-        sources.append({"id": sid, "name": name, "url": url, "weight": weight, "ok": ok and n > 0, "rows": n, "since": s.get("since") or stamp,
-                        "movedAt": stamp if sid in moved else s.get("movedAt"), "okAt": stamp if ok and n else s.get("okAt"),
-                        "note": "" if ok and n else (rows if not ok else "no GMP figures on the page")})
+            moved = moved or (seen is not None and seen != r["gmp"])
+        sources.append({"id": sid, "name": name, "url": url, "weight": weight, "ok": bool(now_rows), "rows": len(now_rows), "since": s.get("since") or stamp,
+                        "movedAt": stamp if moved else s.get("movedAt"), "okAt": stamp if now_rows else s.get("okAt"),
+                        "note": note or ("" if now_rows else "no GMP figures on the page")})
     weight = weigh(sources, now)
     out = []
     for i, x in enumerate(ipos):
@@ -347,7 +344,7 @@ def update(old, pages, now):
         done = is_listed(x, now)
         if done:
             e["final"] = True   # trading has started: this is the last figure before listing
-        g, used = (None, []) if done else settle(live.get(i, {}), weight, now)
+        g, used = settle(live.get(i, {}), weight, now)
         if done and e["gmp"] is None:   # listed before we ever read it: the trackers' last figure
             g, used = settle(last.get(i, {}), weight, now)
         if g is not None:
@@ -360,7 +357,7 @@ def update(old, pages, now):
             if not e["hist"] or e["hist"][-1]["g"] != g:
                 e["hist"] = (e["hist"] + [{"t": at[:16].replace("T", " "), "g": g}])[-HIST_MAX:]
             e["by"] = {**e["by"], **now_by}   # a tracker that is down keeps its last figure here, to see later whether it moved
-        elif not done and i in live:
+        elif i in live:
             e["by"] = {**e["by"], **{k: r["gmp"] for k, r in live[i].items()}}
         if e["gmp"] is None:
             continue

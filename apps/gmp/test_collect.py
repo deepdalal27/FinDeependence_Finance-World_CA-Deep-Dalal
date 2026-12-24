@@ -91,6 +91,13 @@ class OneFigure(unittest.TestCase):
         self.assertEqual(settle(a=0, b=0, c=0, d=5), 0)
         self.assertEqual(settle(a=0, b=0), 0)
 
+    def test_blank_columns_and_unknown_issues(self):
+        C.known_ipos = lambda today: [{"name": f"Firm {x}", "key": f"firm{x}", "price": 100, "open": None, "close": None, "listing": None} for x in "abcde"]
+        blank = [row(f"Firm {x}", 0) for x in "abcde"]
+        d = C.update({}, {"ipopremium": blank, "alphave": [row("Firm a", 8), row("Rumoured Issue", 450)]}, T0)
+        self.assertEqual([(e["name"], e["gmp"], e["n"]) for e in d["ipos"]], [("Firm a", 8, 1)])
+        self.assertEqual([s["note"] for s in d["sources"] if s["id"] == "ipopremium"], ["every figure is 0, read as blank"])
+
     def test_history_grows_only_on_a_change_and_a_failed_tracker_changes_nothing(self):
         d = {}
         for h, page in enumerate(([row("Krishna Buildspace", 5, 136)], [row("Krishna Buildspace", 5, 136)], "HTTP 500", [row("Krishna Buildspace", 7, 136)])):
