@@ -5,7 +5,7 @@ other, and any of them can stop, change layout or freeze. So this job reads ever
 that are down, frozen or dated, and publishes one figure per IPO: the weighted median, with the range and the trackers
 behind it. All desks show this same figure through apps/_universe/gmp-live.js.
 
-    python collect.py              fetch the trackers and update gmp-live.json
+    python collect.py              fetch the trackers and update gmp-live.json (skipped if just done; --now to force)
     python collect.py --from DIR   read saved pages (DIR/<source id>.html) instead of the web
 
 Standard library only. robots.txt is respected, and a page that shows a bot check is skipped, never bypassed.
@@ -40,6 +40,11 @@ SOURCES = [
     ("gmponipo", "GMP on IPO", "https://gmponipo.com/ipo-gmp-today", 1),
     ("ipomarket", "IPO Market", "https://www.ipomarket.in/gmp", 1),
     ("ipogmpradar", "IPO GMP Radar", "https://ipogmpradar.com/", 1),
+    # Standby: these stopped showing GMP in December 2026. They are still checked, so if one resumes it counts again.
+    ("ipopremium", "IPO Premium", "https://www.ipopremium.in/", 3),   # read by apps/max-profit/scripts/fetch_gmp.py
+    ("investorgain", "Investorgain", "https://www.investorgain.com/report/ipo-gmp-live/331/", 3),
+    ("ipowatch", "IPO Watch", "https://ipowatch.in/ipo-grey-market-premium-latest-ipo-gmp/", 2),
+    ("ipotrack", "IPOTrack", "https://ipotrack.in/ipo-gmp", 1),
 ]
 # On 24 Dec 2026 this one still showed the figures of 16 Dec. It counts only after it is seen to change a figure.
 UNPROVEN = {"ipogmpradar"}
@@ -48,6 +53,7 @@ HALF_AFTER = 30     # hours without any change, while others moved: half weight
 FROZEN_AFTER = 72   # hours without any change, while others moved: ignored
 ROW_MAX_AGE = 36    # hours: a row that carries its own, older time is ignored
 KEEP_DAYS = 45      # keep an IPO this long after it lists
+MIN_GAP = 8         # minutes: several data jobs can finish together, the trackers are read once
 HIST_MAX = 120
 
 
@@ -339,16 +345,23 @@ def update(old, pages, now):
         p, e = prev(i), dict(x)
         e.update({k: p.get(k) for k in ("gmp", "low", "high", "n", "at")}, by=p.get("by", {}), used=p.get("used", []), hist=p.get("hist", []))
         done = is_listed(x, now)
+        if done:
+            e["final"] = True   # trading has started: this is the last figure before listing
         g, used = (None, []) if done else settle(live.get(i, {}), weight, now)
         if done and e["gmp"] is None:   # listed before we ever read it: the trackers' last figure
             g, used = settle(last.get(i, {}), weight, now)
         if g is not None:
-            vals = [(last if done else live)[i][k]["gmp"] for k in used]
-            e.update(gmp=g, low=min(vals), high=max(vals), n=len(used), at=stamp, used=used)
+            now_by = {k: r["gmp"] for k, r in (last if done else live)[i].items()}
+            at = stamp
+            if done:   # a figure from before trading started, so it is dated the day before listing
+                at = (dt.date.fromisoformat(x["listing"]) - dt.timedelta(days=1)).isoformat() + "T12:00:00Z"
+            vals = [now_by[k] for k in used]
+            e.update(gmp=g, low=min(vals), high=max(vals), n=len(used), at=at, used=used)
             if not e["hist"] or e["hist"][-1]["g"] != g:
-                e["hist"] = (e["hist"] + [{"t": stamp[:16].replace("T", " "), "g": g}])[-HIST_MAX:]
-        if not done and i in live:
-            e["by"] = {k: r["gmp"] for k, r in live[i].items()}
+                e["hist"] = (e["hist"] + [{"t": at[:16].replace("T", " "), "g": g}])[-HIST_MAX:]
+            e["by"] = {**e["by"], **now_by}   # a tracker that is down keeps its last figure here, to see later whether it moved
+        elif not done and i in live:
+            e["by"] = {**e["by"], **{k: r["gmp"] for k, r in live[i].items()}}
         if e["gmp"] is None:
             continue
         e["pct"] = round(e["gmp"] / e["price"] * 100, 2) if e.get("price") else None
@@ -357,8 +370,11 @@ def update(old, pages, now):
         if (end or (e["at"] or "")[:10]) >= limit:
             out.append(e)
     out.sort(key=lambda e: (e.get("close") or "9999", e["name"]), reverse=True)
+    backing = {k for e in out if e["at"] == stamp for k in e["used"]}
     for s in sources:
-        s["used"] = bool(s["ok"] and weight[s["id"]])
+        s["used"] = s["id"] in backing
+        if s["ok"] and not s["used"] and not s["note"]:
+            s["note"] = "not used: its figures are more than %d h old" % ROW_MAX_AGE
     changed = {e["key"]: e["gmp"] for e in out} != {e["key"]: e["gmp"] for e in was}
     return {"updated": stamp, "changed": stamp if changed else old.get("changed") or stamp,
             "method": "Weighted median of the trackers marked used. GMP = unlisted price - upper price band.",
@@ -387,6 +403,10 @@ def allowed(url):
 
 def read(source):
     sid, _, url, _ = source
+    if sid == "ipopremium":   # its own job reads the site; a blank GMP there is null, so only real figures arrive here
+        d = load(PLANNER, {})
+        return sid, [{"name": tidy(x["name"]), "sme": "sme" in (x.get("exch") or "").lower(), "price": x.get("priceHigh"), "gmp": x["gmp"],
+                      "at": d.get("updated"), "listed": False} for x in d.get("ipos", []) if x.get("gmp") is not None]
     why = "no answer"
     for _ in range(2):
         try:
@@ -413,13 +433,17 @@ def dump(data):
 
 def report(data):
     rows = [f"{s['name']}: {s['rows']} IPOs{'' if s['used'] else ' (not used)'}{' · ' + s['note'] if s['note'] else ''}" for s in data["sources"]]
-    rows += [f"{e['name']}: GMP {e['gmp']:g} ({e['n']} trackers, {e['low']:g} to {e['high']:g}) {json.dumps(e['by'])}"
-             for e in data["ipos"] if e["at"] == data["updated"]]
+    rows += [f"{e['name']}: GMP {e['gmp']:g} ({e['n']} trackers, {e['low']:g} to {e['high']:g}) "
+             + ", ".join(f"{k} {v:g}" for k, v in e["by"].items()) for e in data["ipos"] if e["at"] == data["updated"]]
     return "\n".join(rows)
 
 
 def main(args):
     now = dt.datetime.now(dt.timezone.utc)
+    old = load(OUT, {})
+    if not args and old.get("updated") and hours(old["updated"], now) * 60 < MIN_GAP:
+        print("Read less than %d minutes ago, nothing to do" % MIN_GAP)
+        return
     if args[:1] == ["--from"]:
         pages = {}
         for sid, *_ in SOURCES:
@@ -432,7 +456,7 @@ def main(args):
             pages = dict(pool.map(read, SOURCES))
     if not any(isinstance(p, list) and p for p in pages.values()):
         sys.exit("No tracker could be read, keeping the previous figures: " + json.dumps({k: v for k, v in pages.items() if isinstance(v, str)}))
-    data = update(load(OUT, {}), pages, now)
+    data = update(old, pages, now)
     with open(OUT, "w", encoding="utf-8") as f:
         f.write(dump(data))
     print(report(data))

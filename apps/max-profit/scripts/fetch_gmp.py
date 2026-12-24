@@ -172,7 +172,7 @@ def main():
         name_html = d.get("name") or ""
         chip = re.search(r'ip-chip">([^<]+)<', name_html)
         prem = d.get("premium") or ""
-        gmp = num(text(prem).split()[0] if text(prem) else "")
+        gmp = num(text(prem).split()[0]) if re.search(r"\d", text(prem)) else None  # blank = not quoted, never 0
         price_hi = float(d.get("max_price") or 0)
         link = re.search(r'href="([^"]+/view/ipo/[^"]+)"', name_html)
         detail = qib_details(html.unescape(link.group(1))) if link else {}
@@ -186,7 +186,7 @@ def main():
             "priceHigh": price_hi,
             "lot": int(num(str(d.get("lot_size")))),
             "gmp": gmp,
-            "gmpPct": round(gmp / price_hi * 100, 2) if price_hi else 0,
+            "gmpPct": round(gmp / price_hi * 100, 2) if price_hi and gmp is not None else None,
             "issueCr": num(d.get("issue_size")),
             "open": mdate(text(d.get("open")).split("–")[0], close),
             "close": close.isoformat() if close else "",

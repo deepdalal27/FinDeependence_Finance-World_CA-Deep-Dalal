@@ -14,6 +14,7 @@ on:
       - "Data · Deal Desk history"
       - "Data · Allotment Planner GMP"
       - "Data · Rights Issues"
+      - "Data · Live GMP"
     types: [completed]
 
 permissions:

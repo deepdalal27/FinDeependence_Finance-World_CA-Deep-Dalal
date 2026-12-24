@@ -262,6 +262,7 @@ footer b{color:#fff}
 <script src="../_universe/access.js" data-guard></script>
 <link rel="stylesheet" href="../_universe/embed.css">
 <script src="../_universe/embed.js" data-skin="classic"></script>
+<script src="../_universe/gmp-live.js"></script>
 </head>
 <body>
 <header>
@@ -318,7 +319,7 @@ footer b{color:#fff}
 
 <script>
 'use strict';
-/* ================= CONFIG (v5 — Chittorgarh + IPO Watch sources) ================= */
+/* ================= CONFIG (v6 — Chittorgarh + our own live GMP, see apps/gmp/collect.py) ================= */
 const now = new Date();
 const Y = now.getFullYear();
 const FY = now.getMonth()+1 >= 4 ? `${Y}-${String((Y+1)%100).padStart(2,'0')}` : `${Y-1}-${String(Y%100).padStart(2,'0')}`;
@@ -329,7 +330,7 @@ const SRC = {
   list : CG(82)+'all',
   ttM  : CG(118)+'mainboard',
   ttS  : CG(118)+'sme',
-  gmp  : 'https://ipowatch.in/ipo-grey-market-premium-latest-ipo-gmp/',
+  gmp  : '../gmp/gmp-live.json',
   prem : 'https://www.ipopremium.in/view/subscription'
 };
 const DATA_BRIDGE='https://fd-license.deepuploads27.workers.dev/data?u=';
@@ -342,6 +343,7 @@ const PROXIES = [
   u => 'https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(u)
 ];
 const AUTO_MS = 120000;
+let GMP_LIVE=null;
 function fx(url,ms=12000){
   const c=new AbortController();const t=setTimeout(()=>c.abort(),ms);
   return fetch(url,{cache:'no-store',signal:c.signal}).finally(()=>clearTimeout(t));
@@ -619,10 +621,10 @@ function parseIpowatch(html){
 async function load(){
   const grid=document.getElementById('grid');
   try{
-    const [sm,ss,li,tm,ts,gh,ph]=await Promise.all([
+    const [sm,ss,li,tm,ts,gl,ph]=await Promise.all([
       getJSON(SRC.subM).catch(()=>null), getJSON(SRC.subS).catch(()=>null),
       getJSON(SRC.list), getJSON(SRC.ttM).catch(()=>null), getJSON(SRC.ttS).catch(()=>null),
-      getHTML(SRC.gmp).catch(()=>null), getHTML(SRC.prem).catch(()=>null)
+      FDGmp.load(SRC.gmp), getHTML(SRC.prem).catch(()=>null)
     ]);
     let prem=[];
     if(ph){try{
@@ -631,13 +633,14 @@ async function load(){
     }catch(e){}}
     const subBy={}; [(sm&&sm.reportTableData)||[],(ss&&ss.reportTableData)||[]].flat().forEach(r=>{const x=mapSubRow(r);if(x.slug)subBy[x.slug]=x;});
     const ttBy={}; [(tm&&tm.reportTableData)||[],(ts&&ts.reportTableData)||[]].flat().forEach(r=>{const x=mapTtRow(r);if(x.slug)ttBy[x.slug]=x;});
-    const gmps=gh?parseIpowatch(gh):[];
+    GMP_LIVE=gl||GMP_LIVE;
+    const gmps=FDGmp.rows(GMP_LIVE);
     const today=localISO(); /* FIX: UTC→local */
     IPOS=((li&&li.reportTableData)||[]).map(r=>{
       const b=mapListRow(r);
       const tt=ttBy[b.slug]||{};
       const su=subBy[b.slug]||{};
-      const g=gmps.find(x=>nameMatch(x.name,b.name)||nameMatch(x.name,b.full))||null;
+      const g=gmps.find(x=>nameKey(x.name)===nameKey(b.name))||gmps.find(x=>nameMatch(x.name,b.name)||nameMatch(x.name,b.full))||null;
       const dOpen=tt.dOpen||b.dOpen, dClose=tt.dClose||b.dClose, dList=tt.dList||b.dList; /* FIX: timetable report 118 is the authoritative date source for all four dates */
       const price=b.price||((g&&g.price)||null);
       const st0=statusFrom(dOpen,dClose,dList,today);
@@ -650,7 +653,7 @@ async function load(){
         price, lot:null, pe:null,
         sizeCr:b.sizeCr||su.sizeCr||null,
         size:b.sizeCr?('₹'+b.sizeCr.toLocaleString('en-IN')+' Cr'):(su.sizeCr?('₹'+su.sizeCr.toLocaleString('en-IN')+' Cr'):'—'),
-        gmp:(st0!=='listed'&&g&&g.gmp!=null&&(!price||Math.abs(g.gmp)<price))?{val:g.gmp,pct:price?+(g.gmp/price*100).toFixed(2):g.pct}:null,
+        gmp:(st0!=='listed'&&g&&g.gmp!=null&&(!price||Math.abs(g.gmp)<price))?{val:g.gmp,pct:price?+(g.gmp/price*100).toFixed(2):g.pct,note:g.note}:null,
         estPrice:g?g.estPrice:null,
         sub:su.sub||{total:null,qib:null,shni:null,bhni:null,nii:null,rii:null,emp:null},
         apps:su.apps||null, updated:su.updated||'',
@@ -672,7 +675,7 @@ async function load(){
     const seen=new Set(); IPOS=IPOS.filter(p=>{if(!p.slug||seen.has(p.slug))return false;seen.add(p.slug);return true;});
     /* ===== DISCOVERY (v3): make sure no announced IPO is invisible =====
        A) IPOs present in the timetable feed (118) but missing from the list feed (82)
-       B) IPOs quoted on IPO Watch GMP page but missing from both Chittorgarh feeds
+       B) IPOs in our own live GMP list but missing from both Chittorgarh feeds
           (e.g. Indo-MIM, July 2026) — added as PROVISIONAL until official feeds carry them */
     const blankSub=()=>({total:null,qib:null,shni:null,bhni:null,nii:null,rii:null,emp:null});
     const mkStub=o=>Object.assign({slug:null,id:null,full:null,name:null,cat:'IPO',board:'Mainboard',logo:null,
@@ -723,7 +726,7 @@ async function load(){
       const isSme=/sme/i.test(g.board||'');
       IPOS.push(mkStub({slug,name:g.name,full:g.name,cat:isSme?'SME':'IPO',board:isSme?'SME':'Mainboard',
         price:g.price||null,estPrice:g.estPrice||null,
-        gmp:(g.gmp!=null&&(!g.price||Math.abs(g.gmp)<g.price))?{val:g.gmp,pct:g.price?+(g.gmp/g.price*100).toFixed(2):null}:null,
+        gmp:(g.gmp!=null&&(!g.price||Math.abs(g.gmp)<g.price))?{val:g.gmp,pct:g.price?+(g.gmp/g.price*100).toFixed(2):null,note:g.note}:null,
         dOpen:w.o,dClose:w.c,status:statusFrom(w.o,w.c,null,today),
         provisional:true}));
     });
@@ -848,7 +851,7 @@ function card(p){
       <div class="fact"><div class="k">Issue Size</div><div class="v">${esc(p.size)}</div></div>
     </div>
     <div class="dates"><span>Open<b>${dispDate(p.dOpen,p.open)}${p.provisional?'*':''}</b></span><span>Close<b>${dispDate(p.dClose,p.close)}${p.provisional?'*':''}</b></span><span>Allotment<b>${dispDate(p.dBoa,p.boa)}</b></span><span>Listing<b>${dispDate(p.dList,p.listing)}</b></span></div>
-    ${p.provisional?'<div class="prov-note">*Indicative dates from IPO Watch GMP wire \u2014 official feed pending. Full details (price band, lot, exact dates) will appear automatically once NSE/BSE data is published. Verify before applying.</div>':''}
+    ${p.provisional?'<div class="prov-note">*Indicative dates from our live GMP list \u2014 official feed pending. Full details (price band, lot, exact dates) will appear automatically once NSE/BSE data is published. Verify before applying.</div>':''}
     ${hasSub?`<div class="subs"><h4><span>Live Subscription</span><span class="tot">Total ${p.sub.total.toFixed(2)}x</span></h4>
       ${subRow('QIB',p.sub.qib)}${subRow('sHNI',p.sub.shni)}${subRow('bHNI',p.sub.bhni)}${subRow('Retail',p.sub.rii)}</div>`:''}
     <div class="verdict ${v.cls}"><div class="vscore">${v.score}</div>
@@ -989,7 +992,7 @@ function openDetail(slug){
         ${p.gmp&&p.gmp.pct!=null?`<div class="tstep"><div class="k">Implied Gain</div><div class="v">${p.gmp.pct}%</div></div>`:''}
       </div>
       <div style="margin-top:10px">${spark(hist,'g','₹')}</div>
-      <div class="small">GMP is unofficial grey-market chatter — treat as sentiment, not a promise. Source: IPO Watch.</div>
+      <div class="small">GMP is unofficial grey-market chatter — treat as sentiment, not a promise. ${p.gmp&&p.gmp.note?`We show the middle figure of ${esc(p.gmp.note)}.`:'No public tracker quotes this IPO yet.'}</div>
     </div>
 
     <div class="sect calc"><h3>Decision Toolkit — Allotment & Profit Calculator</h3>
@@ -1031,7 +1034,7 @@ function openDetail(slug){
       <div class="links" style="margin-top:10px">
         ${p.cgUrl?`<a href="${esc(p.cgUrl)}" target="_blank" rel="noopener">📄 Full details (Chittorgarh) ↗</a>`:''}
         ${det.rhp?`<a href="${esc(det.rhp)}" target="_blank" rel="noopener">📕 RHP (SEBI) ↗</a>`:''}
-        <a href="https://ipowatch.in/ipo-grey-market-premium-latest-ipo-gmp/" target="_blank" rel="noopener">📈 GMP (IPO Watch) ↗</a>
+        ${FDGmp.sources(GMP_LIVE,FDGmp.find(GMP_LIVE,p.name,p.price)).map(s=>`<a href="${esc(s.url)}" target="_blank" rel="noopener">📈 ${esc(s.name)}: GMP ₹${s.gmp} ↗</a>`).join('')}
       </div>
     </div>
   </div>`;
@@ -1247,7 +1250,7 @@ load();setInterval(load,AUTO_MS);
    1) 15-day Capital Allocation Planner with ASBA block/rotation
    2) Multi-sheet Excel export (SheetJS) + per-IPO export
    Data sources: Chittorgarh reports 82 (list), 118 (timetable),
-   21 (subscription); GMP: ipowatch.in / ipopremium.in public pages.
+   21 (subscription); GMP: middle figure of the public trackers (apps/gmp/gmp-live.json).
    ================================================================ */
 
 /* ================================================================
@@ -1897,7 +1900,7 @@ function brandHeader(ws,label,lastCol){
 function footNote(ws,row,lastCol,extra){
   ws.mergeCells(row,1,row,lastCol);
   const c=ws.getCell(row,1);
-  c.value=(extra?extra+'  ':'')+'Education only — not investment advice. GMP is unofficial grey-market chatter. Verify dates on NSE/BSE/RHP. Sources: Chittorgarh reports 82/118/21; ipowatch.in / ipopremium.in.';
+  c.value=(extra?extra+'  ':'')+'Education only — not investment advice. GMP is unofficial grey-market chatter. Verify dates on NSE/BSE/RHP. Sources: Chittorgarh reports 82/118/21; GMP from public trackers.';
   c.font={italic:true,size:9,color:{argb:XC.mut}};
   c.alignment={wrapText:true};
 }
@@ -2083,7 +2086,7 @@ async function exportExcel(){
   const src=[['IPO list, prices, issue size','Chittorgarh.com public report 82 (via app data feed)'],
     ['Open/Close/Allotment/Refund/Listing dates','Chittorgarh.com public timetable report 118 (NSE/BSE published schedules)'],
     ['Live subscription (QIB/sHNI/bHNI/NII/Retail)','Chittorgarh.com public report 21 (NSE+BSE bid data)'],
-    ['GMP (grey market premium)','ipowatch.in & ipopremium.in public pages — UNOFFICIAL, not exchange data'],
+    ['GMP (grey market premium)','Middle figure of several public GMP trackers — UNOFFICIAL, not exchange data'],
     ['Allotment odds & EV method','SEBI framework: Retail lottery P=1/x · sHNI/bHNI proportionate with min-lot floor · QIB proportionate (lots ÷ x). Category minimums: sHNI > ₹2,00,000 · bHNI > ₹10,00,000 · QIB bid > ₹2,00,000'],
     ['My Book P&L / XIRR / Yield','Your own entries stored in this browser (localStorage)'],
     ['Exported',nowIST()]];

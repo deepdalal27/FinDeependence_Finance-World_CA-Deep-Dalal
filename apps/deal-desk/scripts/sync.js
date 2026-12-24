@@ -7,6 +7,7 @@ const { parseHTML } = require('linkedom');
 const P = require('../site/js/parse.js');
 const M = require('../site/js/merge.js');
 const S = require('../src/sources.js');
+const G = require('../../_universe/gmp-live.js');
 
 const FILE = path.join(__dirname, '..', 'site', 'ipos.json');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -55,6 +56,10 @@ const daysAgo = (n) => new Date(Date.now() + 5.5 * 3600e3 - n * 864e5).toISOStri
     try { const rows = await S.investorgain(); rows.filter((r) => (r.closeDate || '9999') >= daysAgo(30)).forEach(take); console.log(`investorgain: ${rows.length}`); }
     catch (e) { notes.push('investorgain: ' + e.message); console.log('investorgain failed:', e.message); }
   }
+
+  // 4. GMP: the figure every desk shows (apps/gmp/collect.py), kept here so each IPO's GMP history stays with it
+  try { changed += G.deal(JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'gmp', 'gmp-live.json'), 'utf8')), list); }
+  catch (e) { notes.push('live GMP: ' + e.message); }
 
   list.sort((a, b) => String(b.openDate || '').localeCompare(String(a.openDate || '')));
   const out = { updatedAt: changed || !old.updatedAt ? now : old.updatedAt, checkedAt: now, today: today(), notes, ipos: list };

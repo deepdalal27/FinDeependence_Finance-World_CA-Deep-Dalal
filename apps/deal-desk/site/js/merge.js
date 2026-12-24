@@ -30,7 +30,7 @@
   var RICH = { sub: 1, apps: 1, lots: 1 };
   // Which source wins a field: higher rank overwrites, lower rank only fills gaps.
   var RANK = { app: 9, NSE: 3, ipopremium: 2, investorgain: 1 };
-  var FIELD_RANK = { gmp: { app: 9, ipopremium: 3, investorgain: 2 }, subTotal: { ipopremium: 3, NSE: 2, investorgain: 1 } };
+  var FIELD_RANK = { gmp: { app: 9, live: 4, ipopremium: 3, investorgain: 2 }, subTotal: { ipopremium: 3, NSE: 2, investorgain: 1 } };
   function rankOf(field, src) { var t = FIELD_RANK[field] || RANK; return t[src] || 0; }
   // Merge `o` into `list` (mutates). Non-empty incoming values win; GMP changes are logged in gmpHistory.
   function upsert(list, o, when) {

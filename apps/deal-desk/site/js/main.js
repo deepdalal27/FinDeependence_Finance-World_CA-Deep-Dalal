@@ -50,9 +50,10 @@
     window.addEventListener('hashchange', function () { if (location.hash.indexOf('#ipp=') === 0) { hashImport(); FD.refresh(); } });
     if (window.matchMedia) window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () { FD.refresh(); });
     try { var v = localStorage.getItem('fd-ipo-desk-view'); if (v && R[v]) view = v; } catch (e) {}
+    var live = window.FDGmp ? FDGmp.load('../../gmp/gmp-live.json') : Promise.resolve(null);
     fetch('https://raw.githubusercontent.com/deepdalal27/FinDeependence_Finance-World_CA-Deep-Dalal/main/apps/deal-desk/site/ipos.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { if (!r.ok) throw 0; return r.json(); })
       .catch(function () { return fetch('ipos.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }); })
-      .catch(function () { return { ipos: [] }; }).then(function (feed) {
+      .catch(function () { return { ipos: [] }; }).then(function (feed) { return live.then(function (g) { FD.gmpLive = g; if (g) FDGmp.deal(g, feed && feed.ipos); return feed; }); }).then(function (feed) {
       FD.feed = feed || { ipos: [] };
       FD.loadHistory().then(function () { FD.refresh(); });
       hashImport();

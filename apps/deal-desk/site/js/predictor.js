@@ -92,7 +92,7 @@
 
   function sync(ipoId) {
     var i = FD.ipo(ipoId); if (!i) return;
-    st.seg = segOf(i); st.price = C.price(i) || st.price; st.gmp = i.gmp != null ? i.gmp : st.gmp; st.lot = i.lotSize || '';
+    st.seg = segOf(i); st.price = C.price(i) || st.price; st.gmp = i.gmp != null ? i.gmp : ''; st.lot = i.lotSize || '';
     st.size = i.issueSizeCr || i.sizeCr || st.size; st.open = i.openDate || ''; st.close = i.closeDate || '';
     st.rivals = rivalsFor(i).map(function (r) { return { name: r.name, gp: +(r.g * 100).toFixed(1), overlap: r.overlap }; });
     var h = histFor(i), sp = splitFor(i, h);
@@ -159,7 +159,7 @@
     var clashCut = f.solo && f.solo.rii && f.cats.rii ? 1 - f.cats.rii.median / f.solo.rii : 0;
     html += '<div class="calc-out"><div class="tiles">' +
       '<div class="fact pos"><small>Expected total subscription</small><b>' + tx(tot && tot.median) + '</b><span class="hint">likely ' + tx(tot && tot.p25) + ' – ' + tx(tot && tot.p75) + (f.mode === 'live' ? ' · from day-wise data' : ' · before the issue') + '</span></div>' +
-      '<div class="fact"><small>Unlisted price</small><b>₹' + ((+st.price || 0) + (+st.gmp || 0)) + '</b><span class="hint">premium ₹' + (+st.gmp || 0) + ' = ' + (g * 100).toFixed(1) + '% over ₹' + (+st.price || 0) + '</span></div>' +
+      '<div class="fact"><small>Unlisted price</small><b>₹' + ((+st.price || 0) + (+st.gmp || 0)) + '</b><span class="hint">' + (st.gmp === '' ? 'no GMP quoted yet, so ₹0 is assumed' : 'premium ₹' + (+st.gmp || 0) + ' = ' + (g * 100).toFixed(1) + '% over ₹' + (+st.price || 0)) + '</span></div>' +
       '<div class="fact"><small>Expected listing' + (L.advance ? ' · deciding in advance' : '') + '</small><b>' + pctS(L.expectedPct) + '</b><span class="hint">80% range ' + pctS(L.lowPct) + ' to ' + pctS(L.highPct) + ' · below issue ' + Math.round(L.pLoss * 100) + '%' + (L.advance ? ' · premium usually moves ' + pctS(L.drift.mean * 100) + ' pts by close (80%: ' + pctS((L.drift.mean - 1.2816 * L.drift.sd) * 100) + ' to ' + pctS((L.drift.mean + 1.2816 * L.drift.sd) * 100) + ')' : '') + '</span></div>' +
       '<div class="fact ' + (clashCut > 0.01 ? 'retail' : '') + '"><small>Date clash</small><b>' + (st.rivals.length ? '−' + Math.round(clashCut * 100) + '%' : 'None') + '</b><span class="hint">' + (st.rivals.length ? st.rivals.length + ' other IPO' + (st.rivals.length > 1 ? 's' : '') + ' open · effect on demand' : 'alone in its window') + '</span></div></div>';
     html += '<div class="tbl"><table class="res fc"><thead><tr><th>Category</th><th class="num">₹ Cr offered</th><th class="num">Expected</th><th class="num">Likely range</th><th class="num">Chance / application</th><th class="num">Gain if allotted</th><th class="num">Fair Kostak</th><th class="num">Fair Subject-to</th></tr></thead><tbody>' +
@@ -262,7 +262,7 @@
       items.map(function (x) {
         var a = x.a, plan = APP.map(function (c) { var r = a.cats[c]; return r && r.n ? LBL[c] + ': ' + r.best.label : ''; }).filter(Boolean).join('<br>');
         return '<tr><td><a href="#" data-pick="' + x.i.id + '">' + FD.esc(x.i.name) + '</a>' + (x.i.type === 'SME' ? ' <span class="pill SME">SME</span>' : '') + (x.f.rivals.length ? '<br><span class="muted small">clashes with ' + x.f.rivals.length + '</span>' : '') + (x.f.mode === 'live' ? ' <span class="pill OPEN">live</span>' : '') + '</td>' +
-          '<td class="nowrap">' + FD.dt(x.i.openDate) + ' – ' + FD.dt(x.i.closeDate) + '</td><td class="num">' + pc(x.g) + '</td><td class="small">' + Math.round(x.f.portion.qib * 100) + '/' + Math.round(x.f.portion.nii * 100) + '/' + Math.round(x.f.portion.rii * 100) + '<br><span class="muted">' + FD.esc(x.f.splitSrc) + '</span></td>' +
+          '<td class="nowrap">' + FD.dt(x.i.openDate) + ' – ' + FD.dt(x.i.closeDate) + '</td><td class="num">' + (x.i.gmp == null ? '<span class="muted small">not quoted</span>' : pc(x.g)) + '</td><td class="small">' + Math.round(x.f.portion.qib * 100) + '/' + Math.round(x.f.portion.nii * 100) + '/' + Math.round(x.f.portion.rii * 100) + '<br><span class="muted">' + FD.esc(x.f.splitSrc) + '</span></td>' +
           '<td class="num">' + cell(a.cats.rii) + '</td><td class="num">' + cell(a.cats.shni) + '</td><td class="num">' + cell(a.cats.bhni) + '</td><td class="num">' + tx(x.f.cats.qib && x.f.cats.qib.median) + '</td>' +
           '<td class="num">' + fair(a.cats.rii) + '</td><td class="num">' + fair(a.cats.shni) + '</td><td class="num">' + fair(a.cats.bhni) + '</td>' +
           '<td class="num">' + pctS(a.listing.expectedPct) + '<br><span class="muted small">below issue ' + Math.round(a.listing.pLoss * 100) + '%</span></td><td class="num"><b>' + FD.fmt(Math.round(a.total.best)) + '</b></td><td class="small">' + (plan || '<span class="muted">add accounts</span>') + '</td></tr>';
