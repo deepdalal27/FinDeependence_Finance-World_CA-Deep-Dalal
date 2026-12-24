@@ -44,7 +44,12 @@ async function loadData() {
   try {
     const d = await (await fetch('data/ipos.json', { cache: 'no-store' })).json();
     IPOS = d.ipos || {};
-    for (const r of Object.values(IPOS)) r.status = liveStatus(r);
+    const live = await window.FDGmp?.load('../../gmp/gmp-live.json'); // one GMP for every desk: the middle figure of the public trackers
+    for (const r of Object.values(IPOS)) {
+      r.status = liveStatus(r);
+      const g = live && window.FDGmp.find(live, r.name, r.price_band_high);
+      if (g) { r.gmp = g.gmp; r.gmp_note = window.FDGmp.note(g); } else if (live && r.status !== 'listed') r.gmp = null;
+    }
     const ageH = d.updated ? (Date.now() - new Date(d.updated).getTime()) / 3600e3 : Infinity;
     const when = d.updated ? new Date(d.updated).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }) : '—';
     const bad = d.health && d.health.ok === false;
@@ -128,7 +133,7 @@ function renderCard(r) {
       <div class="fact"><div class="k">Price band</div><div class="v">${r.price_band_low ? `₹${inr(r.price_band_low)}–${inr(r.price_band_high)}` : '—'}</div></div>
       <div class="fact"><div class="k">Issue price</div><div class="v">${e.issue_price ? `₹${inr(e.issue_price, 2)}` : '—'}</div></div>
       <div class="fact"><div class="k">Lot size</div><div class="v">${inr(e.lot_size)} <small>shares</small></div></div>
-      <div class="fact"><div class="k">GMP</div><div class="v ${sign(r.gmp)}">${r.gmp != null ? `₹${inr(r.gmp, 2)}` : '—'} ${gmpPct != null ? `<small>${inr(gmpPct, 1)}%</small>` : ''}</div></div>
+      <div class="fact"><div class="k">GMP</div><div class="v ${sign(r.gmp)}">${r.gmp != null ? `₹${inr(r.gmp, 2)}` : '—'} ${gmpPct != null ? `<small>${inr(gmpPct, 1)}%</small>` : ''}${r.gmp_note ? `<small style="display:block">${esc(r.gmp_note)}</small>` : ''}</div></div>
       <div class="fact"><div class="k">QIB subscription</div><div class="v">${e.qib_times != null ? `${e.qib_times}×` : '—'}</div></div>
       <div class="fact"><div class="k">Net QIB (ex-anchor)</div><div class="v">${inr(e.net_qib_shares)}</div></div>
       <div class="fact"><div class="k">Anchor (excluded)</div><div class="v">${inr(r.anchor_shares)}</div></div>

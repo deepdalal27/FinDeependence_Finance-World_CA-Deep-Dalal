@@ -92,7 +92,7 @@ export function createMembers(ctx) {
       const day = (k, d, label) => { if (R[k] && d === t) push(fresh, { id: `${k}:${o.key}:${t}`, ipo: o.key, kind: label, text: `${o.name} · ${label.toLowerCase()} today` }); };
       day('open', o.open, 'Opens'); day('close', o.close, 'Last day'); day('allot', o.allot, 'Allotment'); day('listing', o.listing, 'Listing');
       if (R.gmp && prev && prev.gmpPct != null && o.gmpPct != null && (W.has(o.key) || o.status === 'open') && Math.abs(o.gmpPct - prev.gmpPct) >= 3) {
-        push(fresh, { id: `gmp:${o.key}:${Math.round(o.gmpPct)}:${t}`, ipo: o.key, kind: 'GMP move', text: `${o.name} · GMP ${o.gmp != null ? inr(o.gmp) : ''} (${pct(o.gmpPct)} vs ${pct(prev.gmpPct)})` });
+        push(fresh, { id: `gmp:${o.key}:${Math.round(o.gmpPct)}:${t}`, ipo: o.key, kind: 'GMP move', text: `${o.name} · GMP ${o.gmp != null ? inr(o.gmp, 2) : ''} (${pct(o.gmpPct)} vs ${pct(prev.gmpPct)})` });
       }
       if (R.sub && prev && o.subTotal != null) [1, 10, 50, 100].forEach((lv) => { if ((prev.sub ?? 0) < lv && o.subTotal >= lv) push(fresh, { id: `sub:${o.key}:${lv}`, ipo: o.key, kind: 'Subscription', text: `${o.name} crossed ${lv}× (now ${o.subTotal.toFixed(2)}×)` }); });
     });

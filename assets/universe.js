@@ -95,10 +95,11 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* =================== data =================== */
 const FEEDS = {
-  deal: { url: 'apps/deal-desk/site/ipos.json', label: 'IPO list, GMP & subscription', desk: 'deal-desk' },
+  live: { url: 'apps/gmp/gmp-live.json', label: 'Live GMP, middle figure of the public trackers' },
+  deal: { url: 'apps/deal-desk/site/ipos.json', label: 'IPO list & subscription', desk: 'deal-desk' },
   qib: { url: 'apps/qib-desk/docs/data/ipos.json', label: 'QIB demand, net QIB & anchor', desk: 'qib-desk' },
   hni: { url: 'apps/hni-ledger/site/ipos.json', label: 'NSE IPO feed & registrars', desk: 'hni-ledger' },
-  gmp: { url: 'apps/max-profit/gmp.json', label: 'GMP & max QIB bid', desk: 'max-profit' },
+  gmp: { url: 'apps/max-profit/gmp.json', label: 'Planner feed & max QIB bid', desk: 'max-profit' },
   rights: { url: 'apps/rights/data/rights.json', label: 'Rights issues, prices & credit', desk: 'rights' },
   hist: { url: 'apps/deal-desk/site/history.json', label: 'Past IPO history (listing gains)', desk: 'deal-desk' },
 };
@@ -168,6 +169,12 @@ function mergeIpos(feeds) {
     o.status = statusOf(o, today);
     if (o.sub && o.sub.total && num(o.sub.total.times) != null) o.subTotal = num(o.sub.total.times); // one source for total + categories
     o.price = o.priceHigh || o.priceLow || null;
+    // the live figure replaces whatever the desks' own feeds carry; an IPO no tracker quotes shows no GMP
+    const g = window.FDGmp.find(feeds.live, o.name, o.price);
+    if (g) {
+      o.gmp = num(g.gmp); o.gmpBy = window.FDGmp.sources(feeds.live, g); o.gmpAt = g.final ? 'last before listing' : window.FDGmp.when(g.at);
+      o.gmpHist = window.FDGmp.history((o.gmpHist || []).map((h) => ({ t: h.t, g: h.v })), g).map((h) => ({ t: h.t, v: num(h.g) }));
+    } else if (feeds.live && o.status !== 'listed') o.gmp = null;
     o.gmpPct = o.price && o.gmp != null ? (o.gmp / o.price) * 100 : null;
     o.estList = o.price && o.gmp != null ? o.price + o.gmp : null;
     o.lotAmt = o.price && o.lot ? o.price * o.lot : null;
@@ -227,7 +234,7 @@ function renderKpis() {
 
 function renderTicker() {
   const items = S.ipos.filter((o) => o.status !== 'listed').sort((a, b) => (a.when || '').localeCompare(b.when || ''));
-  const html = items.map((o) => `<button class="tk" data-ipo="${esc(o.key)}"><span class="chip ${o.status}">${o.status === 'open' ? 'OPEN' : o.status === 'upcoming' ? 'SOON' : 'CLOSED'}</span><b>${esc(o.name)}</b><span class="mono" style="font-size:11px;color:#8FA3B6">${o.board.toUpperCase()}</span>${o.gmp != null ? `<span class="g ${o.gmp > 0 ? 'pos' : o.gmp < 0 ? 'neg' : ''}">GMP ${inr(o.gmp)} ${o.gmpPct != null ? `(${pct(o.gmpPct)})` : ''}</span>` : ''}${o.subTotal ? `<span class="mono" style="font-size:12px">${x(o.subTotal)}</span>` : ''}<span style="color:#8FA3B6;font-size:12px">${o.status === 'upcoming' ? 'opens ' + dShort(o.open) : o.status === 'open' ? 'closes ' + dShort(o.close) : 'lists ' + dShort(o.listing)}</span></button>`).join('');
+  const html = items.map((o) => `<button class="tk" data-ipo="${esc(o.key)}"><span class="chip ${o.status}">${o.status === 'open' ? 'OPEN' : o.status === 'upcoming' ? 'SOON' : 'CLOSED'}</span><b>${esc(o.name)}</b><span class="mono" style="font-size:11px;color:#8FA3B6">${o.board.toUpperCase()}</span>${o.gmp != null ? `<span class="g ${o.gmp > 0 ? 'pos' : o.gmp < 0 ? 'neg' : ''}">GMP ${inr(o.gmp, 2)} ${o.gmpPct != null ? `(${pct(o.gmpPct)})` : ''}</span>` : ''}${o.subTotal ? `<span class="mono" style="font-size:12px">${x(o.subTotal)}</span>` : ''}<span style="color:#8FA3B6;font-size:12px">${o.status === 'upcoming' ? 'opens ' + dShort(o.open) : o.status === 'open' ? 'closes ' + dShort(o.close) : 'lists ' + dShort(o.listing)}</span></button>`).join('');
   $('#tickerTrack').innerHTML = html ? html + html : '<span class="tk">Live IPOs appear here once the feeds load.</span>';
 }
 
@@ -293,16 +300,17 @@ function renderRadar() {
     <td class="r num">${o.priceLow && o.priceHigh && o.priceLow !== o.priceHigh ? `${inr(o.priceLow)}–${o.priceHigh}` : inr(o.price)}</td>
     <td class="r num">${o.lotAmt ? money(o.lotAmt) : '—'}<br><small class="muted">${o.lot ? o.lot.toLocaleString('en-IN') + ' sh' : ''}</small></td>
     <td class="r num">${cr(o.sizeCr)}</td>
-    <td class="r"><div class="gmp">${sparkline(o.gmpHist)}<div class="v"><b class="${o.gmp > 0 ? 'pos' : o.gmp < 0 ? 'neg' : ''}">${o.gmp == null ? '—' : inr(o.gmp)}</b><small class="${o.gmpPct > 0 ? 'pos' : o.gmpPct < 0 ? 'neg' : 'muted'}">${o.gmpPct == null ? '' : pct(o.gmpPct)}</small></div></div></td>
+    <td class="r"><div class="gmp">${sparkline(o.gmpHist)}<div class="v"><b class="${o.gmp > 0 ? 'pos' : o.gmp < 0 ? 'neg' : ''}">${o.gmp == null ? '—' : inr(o.gmp, 2)}</b><small class="${o.gmpPct > 0 ? 'pos' : o.gmpPct < 0 ? 'neg' : 'muted'}">${o.gmpPct == null ? '' : pct(o.gmpPct)}</small></div></div></td>
     <td>${subBars(o)}</td>
     <td class="r">${oddsTxt(o)}</td>
     <td class="when"><b>${w1}</b><small>${w2}</small></td>
     <td><span style="display:inline-flex;gap:6px;align-items:center">${M.star(o.key)}<button class="go-btn" data-ipo="${esc(o.key)}">360° →</button></span></td></tr>`; }).join('') : `<tr><td colspan="9" class="empty">No IPOs here right now. Try another tab.</td></tr>`;
   $('#radarCards').innerHTML = rows.length ? rows.map((o) => { const [w1, w2] = whenTxt(o); return `<button class="mcard" data-ipo="${esc(o.key)}"><div class="r1"><div class="nm"><b>${esc(o.name)}</b><small><span class="pill ${o.board === 'SME' ? 'sme' : 'main'}">${o.board}</span> <span class="pill ${o.status}">${o.status === 'closed' ? 'awaiting listing' : o.status}</span></small></div>${sparkline(o.gmpHist)}</div>
-    <div class="r2"><div><span>GMP</span><b class="${o.gmp > 0 ? 'pos' : ''}">${o.gmp == null ? '—' : inr(o.gmp)}</b></div><div><span>Est. gain</span><b class="${o.gmpPct > 0 ? 'pos' : o.gmpPct < 0 ? 'neg' : ''}">${pct(o.gmpPct)}</b></div><div><span>Subscribed</span><b>${x(o.subTotal)}</b></div></div>
+    <div class="r2"><div><span>GMP</span><b class="${o.gmp > 0 ? 'pos' : ''}">${o.gmp == null ? '—' : inr(o.gmp, 2)}</b></div><div><span>Est. gain</span><b class="${o.gmpPct > 0 ? 'pos' : o.gmpPct < 0 ? 'neg' : ''}">${pct(o.gmpPct)}</b></div><div><span>Subscribed</span><b>${x(o.subTotal)}</b></div></div>
     <div class="when"><b>${w1}</b> <small>${w2}</small></div></button>`; }).join('') : '<div class="empty">No IPOs here right now.</div>';
   $$('#radarTbl th[data-sort]').forEach((th) => { th.querySelector('.ar')?.remove(); if (th.dataset.sort === S.sort.k) th.insertAdjacentHTML('beforeend', ` <span class="ar">${S.sort.dir > 0 ? '↑' : '↓'}</span>`); });
-  const m = S.meta.deal || S.meta.qib; $('#radarStamp').textContent = m && m.at ? `Feed updated ${ago(m.at)}` : '';
+  const m = S.meta.deal || S.meta.qib; const g = S.meta.live;
+  $('#radarStamp').textContent = [m && m.at && `Feed updated ${ago(m.at)}`, g && g.at && `GMP read ${ago(g.at)}`].filter(Boolean).join(' · ');
 }
 
 /* =================== calendar =================== */
@@ -384,7 +392,7 @@ function renderMine() {
   if (plan && Array.isArray(plan.ipos)) cells.push(['max-profit', plan.ipos.length, 'IPOs in your planner', 'Max-Profit']);
   $('#mgrid').innerHTML = cells.slice(0, 6).map(([d, v, l, s]) => `<button style="--c:${DESK[d].color}" data-open="${d}"><div class="v">${v}</div><small>${l} · ${s}</small></button>`).join('');
   const lev = (m) => { if (!m || !m.ok) return 'bad'; const h = m.at ? (Date.now() - new Date(m.at)) / 36e5 : 999; return h < 8 ? 'ok' : h < 72 ? 'warn' : 'bad'; };
-  $('#health').innerHTML = Object.entries(FEEDS).map(([k, f]) => { const m = S.meta[k]; return `<li><i class="${lev(m)}"></i><span>${esc(f.label)} <small>· ${esc(DESK[f.desk].name)}</small></span><small>${!m ? 'loading…' : m.ok ? `${m.n ?? ''} · ${ago(m.at)}` : 'unavailable'}</small></li>`; }).join('');
+  $('#health').innerHTML = Object.entries(FEEDS).map(([k, f]) => { const m = S.meta[k]; return `<li><i class="${lev(m)}"></i><span>${esc(f.label)} <small>· ${esc(f.desk ? DESK[f.desk].name : 'every desk')}</small></span><small>${!m ? 'loading…' : m.ok ? `${m.n ?? ''} · ${ago(m.at)}` : 'unavailable'}</small></li>`; }).join('');
 }
 
 /* =================== IPO 360 drawer =================== */
@@ -401,12 +409,13 @@ function openIpo(key, push = true) {
   $('#drawer').innerHTML = `<div class="dhead"><div><span class="pill ${o.board === 'SME' ? 'sme' : 'main'}">${o.board}</span> <span class="pill ${o.status}">${o.status === 'closed' ? 'awaiting listing' : o.status}</span> <span class="lbl" style="margin-left:4px">${esc(o.exchange || '')}</span><h3>${esc(o.name)}</h3><span class="muted" style="font-size:13px">IPO 360° · merged from ${o.src.map(esc).join(' + ')}</span></div>${M.star(o.key, true)}<button class="ibtn x" id="dClose" aria-label="Close" style="color:var(--ink);border-color:var(--line-2)">${svg('x')}</button></div>
   <div class="dbody">
     <div class="big3">
-      <div><div class="lbl">GMP</div><div class="v ${o.gmp > 0 ? 'pos' : o.gmp < 0 ? 'neg' : ''}">${o.gmp == null ? '—' : inr(o.gmp)}</div><small class="muted">${o.gmpPct == null ? 'not quoted' : pct(o.gmpPct) + ' on upper band'}</small></div>
-      <div><div class="lbl">Est. listing</div><div class="v">${o.estList == null ? '—' : inr(o.estList)}</div><small class="muted">${o.listingPrice ? 'actual ' + inr(o.listingPrice, 2) + ' (' + pct(o.listGain) + ')' : 'price + GMP'}</small></div>
+      <div><div class="lbl">GMP</div><div class="v ${o.gmp > 0 ? 'pos' : o.gmp < 0 ? 'neg' : ''}">${o.gmp == null ? '—' : inr(o.gmp, 2)}</div><small class="muted">${o.gmpPct == null ? 'not quoted' : pct(o.gmpPct) + ' on upper band'}</small></div>
+      <div><div class="lbl">Est. listing</div><div class="v">${o.estList == null ? '—' : inr(o.estList, 2)}</div><small class="muted">${o.listingPrice ? 'actual ' + inr(o.listingPrice, 2) + ' (' + pct(o.listGain) + ')' : 'price + GMP'}</small></div>
       <div><div class="lbl">Subscribed</div><div class="v">${x(o.subTotal)}</div><small class="muted">${o.subAt ? 'as of ' + esc(String(o.subAt).replace('T', ' ').slice(0, 16)) : 'total, all categories'}</small></div>
     </div>
     <div class="dsec"><h5>Timeline</h5><div class="timeline"><span class="fill" style="width:${idx < 0 ? 0 : Math.min(idx, 3) / 3 * 76}%"></span>${stages.map(([l, d], i) => `<div class="${i < idx ? 'done' : i === idx ? 'now' : ''}"><i></i><b>${dShort(d)}</b><small>${l}</small></div>`).join('')}</div></div>
     <div class="dsec"><h5>GMP journey <span>${(o.gmpHist || []).length} readings</span></h5>${(o.gmpHist || []).length > 1 ? sparkline(o.gmpHist, 520, 90).replace('class="spark"', 'class="spark" style="width:100%;height:90px"') : '<div class="muted" style="font-size:13px">No GMP history yet.</div>'}</div>
+    ${(o.gmpBy || []).length ? `<div class="dsec"><h5>GMP by tracker <span>${esc(o.gmpAt)}</span></h5><div class="kgrid">${o.gmpBy.map((s) => `<div><span><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a></span><b>${inr(s.gmp, 2)}</b></div>`).join('')}</div><p class="disc">Trackers often disagree, so we show the middle figure.</p></div>` : ''}
     ${cats.length ? `<div class="dsec"><h5>Subscription by category <span>times subscribed</span></h5><div class="cbars">${cats.map(([l, v, c]) => `<div class="row" style="--c:${c}"><span>${l}</span><span class="bar"><i style="width:0" data-w="${Math.min(100, Math.log10(1 + v.times) / 2.8 * 100)}"></i></span><b>${x(v.times)}</b></div>`).join('')}</div></div>` : ''}
     <div class="dsec"><h5>Chance of allotment <span>SEBI lottery · minimum application</span></h5><div class="odds">${ring(o.odds.retail ?? o.oddsApprox, 'Retail', 'var(--amber)', !o.odds.retail && o.oddsApprox != null)}${ring(o.odds.snii, 'sHNI', 'var(--teal)')}${ring(o.odds.bnii, 'bHNI', 'var(--pen)')}</div></div>
     <div class="dsec"><h5>Key facts</h5><div class="kgrid">
@@ -486,7 +495,7 @@ function palData(q) {
   const m = (s) => !q || String(s).toLowerCase().includes(q);
   const desks = DESKS.filter((d) => m(d.name + ' ' + d.long + ' ' + d.feats.join(' ') + ' ' + d.tabs.join(' '))).map((d) => ({ g: 'Desks', c: d.color, i: d.icon, b: d.name, s: d.long, run: () => openDesk(d.id) }));
   const ipos = S.ipos.filter((o) => m(o.name + ' ' + (o.symbol || '') + ' ' + o.board)).sort((a, b) => ['open', 'upcoming', 'closed', 'listed'].indexOf(a.status) - ['open', 'upcoming', 'closed', 'listed'].indexOf(b.status)).slice(0, q ? 12 : 6)
-    .map((o) => ({ g: 'IPOs', c: o.status === 'open' ? '#5FC22A' : '#7FD3D6', i: 'radar', b: o.name, s: `${o.board} · ${o.status === 'closed' ? 'awaiting listing' : o.status} · ${whenTxt(o)[0]}`, r: o.gmp != null ? `GMP ${inr(o.gmp)}` : '', run: () => openIpo(o.key) }));
+    .map((o) => ({ g: 'IPOs', c: o.status === 'open' ? '#5FC22A' : '#7FD3D6', i: 'radar', b: o.name, s: `${o.board} · ${o.status === 'closed' ? 'awaiting listing' : o.status} · ${whenTxt(o)[0]}`, r: o.gmp != null ? `GMP ${inr(o.gmp, 2)}` : '', run: () => openIpo(o.key) }));
   const rights = S.rights.filter((r) => r.status !== 'closed' && q && m(r.name + ' rights')).slice(0, 5).map((r) => ({ g: 'Rights issues', c: '#FF9F7A', i: 'rights', b: r.name, s: `${r.status} · ${r.ratio || ''} · closes ${dShort(r.close)}`, r: r.disc != null ? `${r.disc.toFixed(1)}% off` : '', run: () => openDesk('rights') }));
   const acts = [
     ['Take the 60-second tour', 'play', () => startTour()], ['Go to IPO Radar', 'radar', () => goSec('radar')], ['This week on Dalal Street', 'cal', () => goSec('calendar')],

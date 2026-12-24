@@ -4,6 +4,7 @@
 const fs = require('fs');
 const path = require('path');
 const { parseHTML } = require('linkedom');
+const G = require('../../_universe/gmp-live.js');
 
 const BASE = 'https://www.investorgain.com';
 const OUT = path.join(__dirname, '..', 'site', 'history.json');
@@ -190,6 +191,9 @@ function fwdBusinessDays(d, n) { const t = new Date(d + 'T00:00:00Z'); while (n 
     n++; if (n % 20 === 0) { console.log(`  pages ${n}`); save(); }
     await sleep(1000);
   }
+  // The trackers no longer publish past GMP: take it from the live GMP the Deal Desk feed recorded before listing
+  try { console.log('GMP from our own record: ' + G.past([...byId.values()], JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'site', 'ipos.json'), 'utf8')).ipos)); }
+  catch (e) { console.log('own GMP record: ' + e.message); }
   const ipos = [...byId.values()].sort((a, b) => String(b.closeDate || b.listingDate || '').localeCompare(String(a.closeDate || a.listingDate || '')));
   fs.writeFileSync(OUT, JSON.stringify({ updatedAt: new Date().toISOString(), source: 'investorgain.com (final subscription, GMP history, listing)', ipos }) + '\n');
   const full = ipos.filter((x) => x.rii != null && x.qib != null).length;

@@ -2,8 +2,9 @@
 
 - One shell (index.html + assets/) hosts six desks in apps/<desk>/. Desks keep their original code; only apps/_universe/embed.* is shared. Don't rewrite desk logic when changing the shell.
 - Data pipelines: .github/workflows/data-*.yml (run inside apps/<desk>/), deploy.yml publishes Pages. Rights data lives on the rights-data branch.
+- GMP: every desk shows apps/gmp/gmp-live.json (apps/gmp/collect.py, loader apps/_universe/gmp-live.js), a weighted median of public trackers. Don't show GMP from one site's feed. A missing GMP is null, never 0.
 - Desk storage keys must never change (users' data is shared with the old standalone apps on the same origin).
-- Tests: apps/hni-ledger, apps/deal-desk (npm test), apps/qib-desk (npm test + pytest).
+- Tests: apps/gmp (python3 -m unittest test_collect, node --test gmp-live.test.js), apps/hni-ledger, apps/deal-desk (npm test), apps/qib-desk (npm test + pytest).
 
 # FinDeependence UI — use for every page, app, report and artifact
 

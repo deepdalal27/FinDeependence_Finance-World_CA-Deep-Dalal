@@ -56,7 +56,7 @@ def main():
             continue
         hi = float(r.get("price_band_high") or 0)
         lo = float(r.get("price_band_low") or 0) or hi
-        gmp = float(r.get("gmp") or 0)
+        gmp = float(r["gmp"]) if r.get("gmp") is not None else None  # not quoted stays unknown, never 0
         sub = r.get("subscription") or {}
         q, tot = sub.get("qib") or {}, sub.get("total") or {}
         name = re.sub(r"\s*\(.*?\)\s*", " ", r.get("name") or "").strip()
@@ -71,7 +71,7 @@ def main():
             "priceHigh": hi,
             "lot": int(float(r.get("lot_size") or 0)),
             "gmp": gmp,
-            "gmpPct": round(gmp / hi * 100, 2) if hi else 0,
+            "gmpPct": round(gmp / hi * 100, 2) if hi and gmp is not None else None,
             "issueCr": None,
             "open": r.get("open_date") or "",
             "close": r.get("close_date") or "",

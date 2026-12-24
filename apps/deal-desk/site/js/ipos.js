@@ -21,7 +21,7 @@
       return '<button class="ipo-btn' + (i.id === FD.sel.ipo ? ' sel' : '') + '" data-id="' + i.id + '"><span class="nm">' + FD.esc(i.name) + ' ' + FD.stagePill(i.stage) + (i.type === 'SME' ? ' <span class="pill SME">SME</span>' : '') + '</span><span class="sub">' + FD.dt(i.openDate) + ' – ' + FD.dt(i.closeDate) + gp + '</span></button>';
     }).join('') : '<p class="muted">No IPOs here. Try “All”.</p>';
     rail.querySelectorAll('.ipo-btn').forEach(function (b) { b.onclick = function () { FD.sel.ipo = b.dataset.id; FD.renderIpos(); }; });
-    var fi = FD.feed; document.getElementById('feedInfo').textContent = 'IPO data: ' + (fi.checkedAt ? 'checked ' + new Date(fi.checkedAt).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }) : 'built-in list') + '. Use Data & Settings → Update from IPO Premium for the latest GMP.';
+    var fi = FD.feed; document.getElementById('feedInfo').textContent = 'IPO data: ' + (fi.checkedAt ? 'checked ' + new Date(fi.checkedAt).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }) : 'built-in list') + '. GMP: the middle figure of the public trackers' + (FD.gmpLive ? ', read ' + FDGmp.when(FD.gmpLive.updated) : '') + '.';
     renderPanel(FD.ipo(FD.sel.ipo));
   };
 
@@ -35,7 +35,7 @@
       '<p class="muted" style="margin:4px 0 0">' + FD.esc(i.exchange || '') + (i.registrar ? ' · Registrar ' + FD.esc(i.registrar) : '') + (i.ippUrl ? ' · <a href="' + i.ippUrl + '" target="_blank" rel="noopener">IPO Premium page ↗</a>' : '') + (i.demo ? ' · <span class="edited">demo listing price</span>' : i.edited ? ' · <span class="edited">edited by you</span>' : '') + '</p></div>' +
       '<div class="row"><button class="primary" id="bookBtn">Book deals for this IPO</button><button id="editBtn">Edit IPO data</button></div></div>';
     html += '<div class="facts">' +
-      fact('GMP', i.gmp == null ? '—' : '₹' + i.gmp + ' <span class="muted small">' + FD.pct(gp) + '</span>', i.priceHigh && i.gmp != null ? 'Est. listing ₹' + (i.priceHigh + i.gmp) : '', 'pos') +
+      fact('GMP', i.gmp == null ? '—' : '₹' + i.gmp + ' <span class="muted small">' + FD.pct(gp) + '</span>', i.priceHigh && i.gmp != null ? 'Est. listing ₹' + +(i.priceHigh + i.gmp).toFixed(2) + (i.gmpNote && (i.edited || []).indexOf('gmp') < 0 ? '<br>' + FD.esc(i.gmpNote) : '') : i.gmp == null ? 'No tracker quotes it yet' : '', i.gmp < 0 ? 'neg' : i.gmp > 0 ? 'pos' : '') +
       fact('Price band', i.priceLow && i.priceHigh && i.priceLow !== i.priceHigh ? '₹' + i.priceLow + '–' + i.priceHigh : (i.priceHigh ? '₹' + i.priceHigh : '—'), i.issueSizeCr ? '₹' + i.issueSizeCr + ' Cr issue' : '') +
       fact('Lot size', i.lotSize ? i.lotSize + ' sh' : '—', r.lotValue ? FD.fmt(r.lotValue) + ' per lot' : '') +
       fact('Subscribed', i.subTotal || (i.sub && i.sub.total && i.sub.total.times) ? ((i.subTotal || i.sub.total.times) + '×') : '—', i.subUpdated ? 'Updated ' + i.subUpdated : '') +

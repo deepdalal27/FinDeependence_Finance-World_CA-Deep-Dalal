@@ -191,6 +191,7 @@ footer b{color:var(--ink)}
 <script src="../_universe/access.js" data-guard></script>
 <link rel="stylesheet" href="../_universe/embed.css">
 <script src="../_universe/embed.js" data-skin="classic"></script>
+<script src="../_universe/gmp-live.js"></script>
 </head>
 <body>
 <header>
@@ -386,14 +387,17 @@ function load(){
 }
 function pickSel(){if(!S.sel||!S.ipos.find(i=>i.id===S.sel))S.sel=S.ipos[0]&&S.ipos[0].id}
 
-/* ---------- live GMP feed (gmp.json, refreshed from ipopremium.in by a GitHub Action) ---------- */
-const FEED_KEYS=['name','exch','priceLow','priceHigh','lot','gmp','issueCr','open','close','allot','listing','subs','subsSrc','subsAt','qibCr','mfCr','maxQibSh','maxQibSrc'];
-let feed=null;
+/* ---------- live feed: IPO data from gmp.json (ipopremium.in), GMP from apps/gmp/gmp-live.json (middle figure of the
+   public trackers). Both are refreshed by GitHub Actions. ---------- */
+const FEED_KEYS=['name','exch','priceLow','priceHigh','lot','gmp','gmpNote','issueCr','open','close','allot','listing','subs','subsSrc','subsAt','qibCr','mfCr','maxQibSh','maxQibSrc'];
+let feed=null, gmpLive=null;
 async function sync(){
   try{
     const r=await fetch('gmp.json?t='+Date.now(),{cache:'no-store'});
     if(!r.ok)throw new Error(r.status);
     feed=await r.json();
+    gmpLive=await FDGmp.load('../gmp/gmp-live.json')||gmpLive;
+    if(gmpLive)feed.ipos.forEach(f=>{const e=FDGmp.find(gmpLive,f.name,f.priceHigh);f.gmp=e?e.gmp:null;f.gmpNote=FDGmp.note(e)});
   }catch(e){
     feed=null;
     if(S.fresh&&!S.ipos.length)S.ipos=seed.map(i=>({...i,id:uid(),inc:true}));
@@ -420,7 +424,7 @@ async function sync(){
   applyLiveSubs();
   S.fresh=false;pickSel();save();
   const t=new Date(feed.updated);
-  $('#stamp').innerHTML=`<span class="dot"></span>Live data from <a href="https://www.ipopremium.in/" target="_blank" rel="noopener" style="color:var(--green-dark)">ipopremium.in</a> · updated ${t.toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})} · auto-refreshing`;
+  $('#stamp').innerHTML=`<span class="dot"></span>${gmpLive?`GMP from public trackers · read ${FDGmp.when(gmpLive.updated)} · `:''}IPO data from <a href="https://www.ipopremium.in/" target="_blank" rel="noopener" style="color:var(--green-dark)">ipopremium.in</a> · updated ${t.toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})} · auto-refreshing`;
   stampLive();
   renderAll();
 }
@@ -564,7 +568,7 @@ function fillForm(){
   const lv=liveOf(ipo), ed=ipo.edited||[];
   // hint under each key input: where the value came from, and a one-click way back to the live value
   const hint=(k,liveTxt,edTxt)=>!lv?'':ed.includes(k)?`<span class="ed">You changed this</span> · live ${edTxt} · <span class="rs" data-rs="${k}">↺ use live</span>`:liveTxt;
-  $('#liveGmp').innerHTML=hint('gmp',`Live from ipopremium · ${num(a.gmpPct,1)}% listing gain`,'₹'+(lv?.gmp))||`${num(a.gmpPct,1)}% listing gain`;
+  $('#liveGmp').innerHTML=hint('gmp',ipo.gmp==null?'No tracker quotes this IPO yet. Type a GMP to see the profit.':`Live · ${num(a.gmpPct,1)}% listing gain · ${esc(ipo.gmpNote||'')}`,lv?.gmp==null?'not quoted':'₹'+lv.gmp)||`${num(a.gmpPct,1)}% listing gain`;
   const subTxt=ipo.subsSrc?`Live QIB subscription · ${ipo.subsSrc}${ipo.subsAt?' · as on '+esc(ipo.subsAt):''}`:'Live QIB subscription from ipopremium';
   $('#liveSubs').innerHTML=(ipo.subsSrc&&!ed.includes('subs')?subTxt:hint('subs',subTxt,num(n(ipo.liveX??lv?.subs),2)+'x'))||'Times the QIB portion is subscribed';
   $('#maxSrc').innerHTML=!a.maxQib?'Not published yet — type it from the NSE/BSE issue page':
@@ -589,7 +593,7 @@ function renderCalc(){
     ['You can apply for',inr(a.applied),'₹ '+words(a.applied)+(a.over?' · above max QIB ⚠':''),1],
     ['Lots / shares',`${num(a.lots)} / ${num(a.shares)}`,'1 lot = '+num(a.lot)+' sh = '+inr(a.lotCost)],
     ['Stays in bank',inr(a.left),'not enough for one more lot'],
-    ['Expected listing price',inr(a.listPrice,2),'upper band ₹'+num(a.price,2)+' + GMP ₹'+num(a.gmp,2)]
+    ['Expected listing price',inr(a.listPrice,2),'upper band ₹'+num(a.price,2)+(ipo.gmp==null?' · GMP not quoted yet':' + GMP ₹'+num(a.gmp,2))]
   ].map(k=>`<div class="kpi${k[3]?' hl':''}"><div class="l">${k[0]}</div><div class="v">${k[1]}</div><div class="s">${k[2]}</div></div>`).join('');
   // one plain-English answer
   const ax=n(ipo.subs)>1?n(ipo.subs):100, aw=allot(a,ax);
@@ -597,7 +601,7 @@ function renderCalc(){
     !a.lots?`Your balance is less than one lot (${inr(a.lotCost)}). Increase the bank balance to apply.`:
     `<div class="a1">Apply for ${num(a.lots)} lots (${num(a.shares)} shares) = ${inr(a.applied)}</div>
      At ${n(ipo.subs)>1?"today's":'an assumed'} <b>${num(ax,2)}x</b> QIB subscription you would get about <b>${num(aw.sh)} shares (${num(aw.lots,2)} lots)</b>${aw.lottery?` — below one lot, ${num(aw.lottery*100,1)}% lottery chance`:''},
-     an expected profit of <b>${inr(aw.profit)}</b> = <b>${num(aw.roi,2)}%</b> yield on the money blocked. ${inr(aw.refund)} comes back on ${dt(ipo.allot)}.`;
+     ${ipo.gmp==null?'and the profit shows here once a GMP is quoted':`an expected profit of <b>${inr(aw.profit)}</b> = <b>${num(aw.roi,2)}%</b> yield on the money blocked`}. ${inr(aw.refund)} comes back on ${dt(ipo.allot)}.`;
   $('#qibWarn').innerHTML=!a.maxQib?`<div class="qw">Max QIB bid quantity not available yet — enter it in IPO details from the NSE/BSE issue page.</div>`:`<div class="qw${a.over?' bad':''}">${a.over?'⚠ ':''}<b>Max QIB application: ${inr(a.maxQib)}</b> = ${num(a.maxQibSh)} shares (${num(a.maxQibLots)} lots) × ₹${num(a.price,2)} · source: ${esc(a.maxQibSrc)}.
     ${a.over?`Your application of ${inr(a.applied)} is above it by ${inr(a.applied-a.maxQib)}. Figures below are still calculated on your full amount — please verify.`:`Your application is within it.`}</div>`;
   $('#tPrice').textContent=num(a.price,2); $('#tGmp').textContent=num(a.gmp,2);
@@ -725,7 +729,7 @@ function renderCmp(){
 function renderList(){
   $('#listgrid').innerHTML=S.ipos.map(i=>`<div class="ipo-card"><h4>${esc(i.name)}<span class="chip">${esc(i.exch)}</span></h4>
     <div class="m"><span>Band <b>₹${i.priceLow||i.priceHigh}–${i.priceHigh}</b></span><span>Lot <b>${num(n(i.lot))}</b></span>
-    <span>GMP <b>₹${i.gmp||0}</b></span><span>QIB <b>${i.subs||0}x</b></span><span>Opens <b>${dt(i.open)}</b></span><span>Closes <b>${dt(i.close)}</b></span></div>
+    <span>GMP <b>${i.gmp==null||i.gmp===''?'—':'₹'+i.gmp}</b></span><span>QIB <b>${i.subs||0}x</b></span><span>Opens <b>${dt(i.open)}</b></span><span>Closes <b>${dt(i.close)}</b></span></div>
     <div class="btns"><button class="btn d" data-open="${i.id}">Open</button><button class="btn t" data-dup="${i.id}">Duplicate</button><button class="btn r" data-del="${i.id}">Remove</button></div></div>`).join('');
 }
 function renderAll(){renderSel();fillForm();renderCalc();renderCmp();renderList()}

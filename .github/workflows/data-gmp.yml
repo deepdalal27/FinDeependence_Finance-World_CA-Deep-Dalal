@@ -1,0 +1,66 @@
+name: "Data · Live GMP"
+
+# One GMP for every desk: apps/gmp/collect.py reads the public GMP trackers and writes apps/gmp/gmp-live.json.
+# GitHub drops many runs of a schedule like "every 10 minutes", so this uses separate times through the day and also
+# runs after every other data job. collect.py skips a run when the last reading is only minutes old.
+on:
+  schedule:            # IST: 07:13 to 23:17, about hourly
+    - cron: "43 1 * * *"
+    - cron: "19 3 * * *"
+    - cron: "4 4 * * *"
+    - cron: "52 4 * * *"
+    - cron: "38 5 * * *"
+    - cron: "27 6 * * *"
+    - cron: "13 7 * * *"
+    - cron: "57 7 * * *"
+    - cron: "46 8 * * *"
+    - cron: "33 9 * * *"
+    - cron: "21 10 * * *"
+    - cron: "9 11 * * *"
+    - cron: "54 11 * * *"
+    - cron: "47 12 * * *"
+    - cron: "31 14 * * *"
+    - cron: "17 16 * * *"
+    - cron: "47 17 * * *"
+  workflow_run:
+    workflows:
+      - "Data · QIB Allotment Desk"
+      - "Data · HNI IPO Ledger"
+      - "Data · Deal Desk IPOs & GMP"
+      - "Data · Deal Desk history"
+      - "Data · Allotment Planner GMP"
+      - "Data · Rights Issues"
+    types: [completed]
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["apps/gmp/collect.py", ".github/workflows/data-gmp.yml"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: data-gmp
+  cancel-in-progress: false
+
+defaults:
+  run:
+    working-directory: apps/gmp
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Run tests
+        run: |
+          python3 -m unittest -q test_collect
+          node --test gmp-live.test.js
+      - name: Read the trackers
+        run: python3 collect.py ${{ github.event_name == 'workflow_dispatch' && '--now' || '' }}
+      - name: Commit if changed
+        run: |
+          ../../.github/scripts/commit-push.sh "data: Live GMP $(TZ=Asia/Kolkata date +'%Y-%m-%d %H:%M IST')" gmp-live.json
