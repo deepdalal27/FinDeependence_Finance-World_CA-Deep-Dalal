@@ -411,7 +411,7 @@
     ws.mergeCells(2, 1, 2, n);
     const sc = scopeText(d.f);
     const c2 = ws.getCell(2, 1);
-    c2.value = `CA Deep Dalal · Chartered Accountant · Fund Manager   |   Generated ${new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })} IST   |   ${sc || 'All IPOs and accounts'}   |   Amounts in ₹ at upper price band`;
+    c2.value = `CA Deep Dalal · Chartered Accountant   |   Generated ${new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })} IST   |   ${sc || 'All IPOs and accounts'}   |   Amounts in ₹ at upper price band`;
     c2.font = { size: 9, color: { argb: XL.muted }, italic: true }; c2.fill = fill(XL.cream); c2.alignment = { indent: 1, vertical: 'middle' };
     ws.getRow(2).height = 18;
     // Row 3: legend
@@ -836,7 +836,7 @@
       doc.setPage(i);
       doc.setFillColor(14, 39, 64); doc.rect(0, 0, W, 28, 'F');
       doc.setFont('helvetica', 'bold'); doc.setFontSize(9.5); doc.setTextColor(127, 211, 214); doc.text('FINDEEPENDENCE', 32, 18);
-      doc.setFont('helvetica', 'normal'); doc.setTextColor(255); doc.text('CA Deep Dalal  |  Chartered Accountant  |  Fund Manager', W - 32, 18, { align: 'right' });
+      doc.setFont('helvetica', 'normal'); doc.setTextColor(255); doc.text('CA Deep Dalal  |  Chartered Accountant', W - 32, 18, { align: 'right' });
       doc.setFontSize(8); doc.setTextColor(140); doc.text('FinDeependence · HNI IPO Ledger', 32, H - 16); doc.text(`Page ${i} of ${pages}`, W - 32, H - 16, { align: 'right' });
     }
     save(`FinDeependence-IPO-${scopeFile(sc)}-${fileStamp()}.pdf`, doc.output('arraybuffer'));
@@ -1416,7 +1416,7 @@
       doc.setPage(i);
       doc.setFillColor(14, 39, 64); doc.rect(0, 0, W, 28, 'F');
       doc.setFont('helvetica', 'bold'); doc.setFontSize(9.5); doc.setTextColor(127, 211, 214); doc.text('FINDEEPENDENCE', 32, 18);
-      doc.setFont('helvetica', 'normal'); doc.setTextColor(255); doc.text('CA Deep Dalal  |  Chartered Accountant  |  Fund Manager', W - 32, 18, { align: 'right' });
+      doc.setFont('helvetica', 'normal'); doc.setTextColor(255); doc.text('CA Deep Dalal  |  Chartered Accountant', W - 32, 18, { align: 'right' });
       doc.setFontSize(8); doc.setTextColor(140); doc.text('FinDeependence · HNI IPO Ledger · Data backup', 32, H - 16); doc.text(`Page ${i} of ${pages}`, W - 32, H - 16, { align: 'right' });
     }
     persist(true); backupNote();

@@ -522,7 +522,7 @@ function tourSlides() {
     { c: '#7FD3D6', k: 'FinDeependence Universe', h: 'Six desks. One universe.', p: 'Everything an IPO investor, HNI family office, QIB desk or deal broker needs, in one place, with no login.', stats: [[live, 'live IPOs'], [S.hist.length || '600+', 'past IPOs studied'], [S.rights.length, 'rights issues']] },
     ...DESKS.map((d) => ({ c: d.color, k: `Desk ${d.n}`, h: d.name, p: d.plain, li: d.tour, focus: d.id, desk: d.id })),
     { c: '#E8B04A', k: 'Built for', h: 'Retail · HNI · QIB · Brokers', p: 'From a first-time retail applicant to a family office running 24 PANs and a broker settling Kostak deals: plain words, big buttons, institutional maths underneath.', li: ['SEBI ICDR allotment rules, not guesses', 'Live feeds that refresh on their own', 'Your data never leaves your browser'] },
-    { c: '#5FC22A', k: 'Freedom with Finance', h: 'Created by CA Deep Dalal', p: 'Chartered Accountant · Fund Manager. Want this for your desk, family office or clients?', cta: true },
+    { c: '#5FC22A', k: 'Freedom with Finance', h: 'Created by CA Deep Dalal', p: 'Chartered Accountant. Want this for your desk, family office or clients?', cta: true },
   ];
 }
 function showTour(i) {
