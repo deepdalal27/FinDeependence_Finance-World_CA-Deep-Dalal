@@ -1,56 +1,46 @@
-"""Temporary: which public GMP list pages can this runner read, and how are they laid out? Prints to the log only."""
-import html, json, re, sys, time, urllib.request, urllib.error, urllib.parse
+"""Temporary, second pass: capture the GMP tables, the ipopremium list fields and the relay behaviour. Log only."""
+import base64, gzip, html, json, re, urllib.request, urllib.error, urllib.parse, http.cookiejar
+from concurrent.futures import ThreadPoolExecutor
 UA = "ipo-gmp-reader/1.0"
-NAMES = ["Transline", "Krishna Buildspace", "Sagar Defence", "Supreet", "Shriram Food", "Oswal Cables", "Conceptia", "Utazzo", "Maharaja Polyfab", "Neptune Holidays", "Ecofuel", "Anjali Labtech", "Apar Advertisers"]
-URLS = """https://www.alphave.in/ipo
-https://www.ipomarket.in/gmp
-https://theipolist.in/ipo-gmp
-https://ipometrics.in/gmp
-https://ipogmpradar.com/
-https://mainboardgmp.com/ipo-gmp
-https://www.ipowiz.in/ipo-grey-market-premium-live-ipo-gmp
-https://www.ipoindiahub.com/ipo-grey-market-premium-gmp/
-https://ipo-trend.com/ipo-gmp
-https://ipomaster.net/ipo-gmp
-https://www.ipo4u.in/ipo-grey-market
-https://chanakyanipothi.com/ipo-gmp-today/
-https://gmponipo.com/ipo-gmp-today
-https://ipotrack.in/ipo-gmp
-https://ipowatch.in/ipo-grey-market-premium-latest-ipo-gmp/
-https://www.investorgain.com/report/live-ipo-gmp/331/
-https://www.ipopremium.in/""".split()
-
-def get(u, t=25):
+PAGES = {
+ "alphave": "https://www.alphave.in/ipo", "ipomarket": "https://www.ipomarket.in/gmp", "theipolist": "https://theipolist.in/ipo-gmp",
+ "ipogmpradar": "https://ipogmpradar.com/", "ipowiz": "https://www.ipowiz.in/ipo-grey-market-premium-live-ipo-gmp",
+ "ipoindiahub": "https://www.ipoindiahub.com/ipo-grey-market-premium-gmp/", "ipomaster": "https://ipomaster.net/ipo-gmp",
+ "gmponipo": "https://gmponipo.com/ipo-gmp-today", "ipo4u": "https://www.ipo4u.in/ipo-grey-market", "ipometrics": "https://ipometrics.in/gmp"}
+def get(u, h=None, t=20, op=None):
     try:
-        r = urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": UA, "Accept": "text/html,application/json,*/*"}), timeout=t)
-        return r.status, r.headers.get("content-type", ""), r.read().decode("utf-8", "replace"), r.url
-    except urllib.error.HTTPError as e:
-        return e.code, "", e.read().decode("utf-8", "replace")[:3000], u
-    except Exception as e:
-        return 0, "", str(e), u
-
+        r = (op.open if op else urllib.request.urlopen)(urllib.request.Request(u, headers={"User-Agent": UA, "Accept": "*/*", **(h or {})}), timeout=t)
+        return r.status, dict(r.headers), r.read().decode("utf-8", "replace")
+    except urllib.error.HTTPError as e: return e.code, dict(e.headers), e.read().decode("utf-8", "replace")[:600]
+    except Exception as e: return 0, {}, str(e)
 def text(s): return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", s or ""))).strip()
-
-for u in URLS:
-    host = "{0.scheme}://{0.netloc}".format(urllib.parse.urlparse(u))
-    rs, _, rb, _ = get(host + "/robots.txt", 15)
-    st, ct, body, final = get(u)
-    wall = bool(re.search(r"Just a moment|cf-chl|challenge-platform|captcha", body[:9000], re.I))
-    hits = [n for n in NAMES if n.lower() in body.lower()]
-    print("\n" + "=" * 100); print(u, "| status", st, "| len", len(body), "| wall", wall, "| final", final if final != u else "same")
-    ua_block, rules = False, []
-    for line in (rb if rs == 200 else "").splitlines():
-        l = line.strip()
-        if re.match(r"user-agent:", l, re.I): ua_block = l.split(":", 1)[1].strip() == "*"
-        elif ua_block and re.match(r"(dis)?allow:|crawl-delay:", l, re.I): rules.append(l)
-    print("robots", rs, rules[:14]); print("names", len(hits), hits)
-    if st != 200 or not hits: print("BODY", text(body)[:300]); continue
-    tables = re.findall(r"<table.*?</table>", body, re.S | re.I); print("tables", len(tables), "| next_data", "__NEXT_DATA__" in body, "| next_f", "self.__next_f" in body, "| ldjson", body.count("application/ld+json"))
-    for t in tables[:4]:
-        rows = re.findall(r"<tr.*?</tr>", t, re.S | re.I); 
-        for r in rows[:5]: print("  ROW", [text(c)[:60] for c in re.findall(r"<t[hd].*?</t[hd]>", r, re.S | re.I)])
-        for r in rows[5:]:
-            if any(n.lower() in r.lower() for n in NAMES): print("  HIT", [text(c)[:60] for c in re.findall(r"<t[hd].*?</t[hd]>", r, re.S | re.I)])
-    i = body.lower().find("transline"); print("RAW", re.sub(r"\s+", " ", body[max(0, i - 200): i + 900]))
-    m = re.search(r"(?:last\s+)?updated[^<]{0,80}", text(body), re.I); print("UPDATED", m and m.group(0)[:120])
-    time.sleep(1)
+def slim(t):
+    t = re.sub(r"<(svg|script|style|img|path)\b.*?(</\1>|/?>)", "", t, flags=re.S | re.I)
+    return re.sub(r'\s(?:class|style|d|href|src|srcset|title|aria-[a-z]+|data-(?!label)[a-z-]+)="[^"]*"', "", t)
+with ThreadPoolExecutor(8) as ex: got = dict(zip(PAGES, ex.map(get, PAGES.values())))
+for k, (st, h, b) in got.items():
+    keep = [slim(t) for t in re.findall(r"<table.*?</table>", b, re.S | re.I)[:3]]
+    note = [text(m)[:160] for m in re.findall(r"[^<>]{0,60}(?:[Uu]pdated|refresh)[^<>]{0,90}", re.sub(r"<script.*?</script>", "", b, flags=re.S))[:4]]
+    print("PAGE", k, st, len(b), "| cors", h.get("Access-Control-Allow-Origin"), "| notes", note)
+    z = base64.b64encode(gzip.compress("\n<!--T-->\n".join(keep)[:400000].encode())).decode()
+    for i in range(0, len(z), 6000): print("B64", k, z[i:i + 6000])
+# ipopremium list data: which field carries the unlisted price now?
+op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+st, h, p = get("https://www.ipopremium.in/", op=op); print("\nIPP home", st, len(p))
+m = re.search(r'ajax:\s*\{\s*url:\s*"([^"]+)"', p); print("IPP ajax", m and m.group(1)[:200])
+i = p.find("Unlisted Price"); print("IPP col", re.sub(r"\s+", " ", p[max(0, i - 300): i + 300]))
+print("IPP note", [text(x)[:260] for x in re.findall(r"[^<>]*\*[^<>]*[Uu]nlisted[^<>]*|[^<>]*[Uu]nlisted [Pp]rice[^<>]*", p)[:6]])
+print("IPP columns", re.sub(r"\s+", " ", (re.search(r"columns:\s*\[.*?\]\s*,", p, re.S) or [""])[0])[:1800])
+if m:
+    u = json.loads('"' + m.group(1) + '"') + "&" + urllib.parse.urlencode({"draw": 1, "start": 0, "length": 40})
+    st, h, b = get(u, {"X-Requested-With": "XMLHttpRequest", "Referer": "https://www.ipopremium.in/"}, op=op); print("IPP json", st, len(b), b[:150])
+    try:
+        d = json.loads(b)["data"]; print("IPP keys", sorted(d[0])); print("IPP row", json.dumps(d[0])[:1500])
+        for r in d[:16]: print("IPP", text(r.get("name"))[:40], "|", {k: text(str(v))[:40] for k, v in r.items() if re.search(r"prem|unlist|gmp|price|kostak|estim", k, re.I)})
+    except Exception as e: print("IPP err", e)
+# relays the IPO Tracker already uses: can the browser read a GMP page through them?
+t = "https://theipolist.in/ipo-gmp"; O = {"Origin": "https://deepdalal27.github.io"}
+src = open("apps/ipo-tracker/index.html", encoding="utf-8").read()
+own = re.findall(r"const (DATA_BRIDGE|GAS_RELAY)='([^']+)'", src)
+for n, u in own + [("allorigins", "https://api.allorigins.win/raw?url="), ("codetabs", "https://api.codetabs.com/v1/proxy?quest=")]:
+    st, h, b = get(u + urllib.parse.quote(t, safe=""), O, 25); print("RELAY", n, st, len(b), "| cors", h.get("Access-Control-Allow-Origin"), "| has table", "Supreet" in b, "|", text(b)[:120])
