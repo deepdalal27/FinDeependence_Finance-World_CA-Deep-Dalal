@@ -80,7 +80,7 @@
       var t = ws.getCell(1, 1); t.value = 'FINDEEPENDENCE · ' + (sh.title || sh.name); t.font = { bold: true, size: 14, color: { argb: 'FFFFFFFF' } };
       t.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0E2740' } }; ws.getRow(1).height = 24;
       ws.mergeCells(2, 1, 2, Math.max(nc, 2));
-      var b = ws.getCell(2, 1); b.value = 'Created by CA Deep Dalal · Chartered Accountant · Fund Manager · ' + new Date().toLocaleString('en-IN'); b.font = { italic: true, size: 9, color: { argb: 'FF5D6B7A' } };
+      var b = ws.getCell(2, 1); b.value = 'Created by CA Deep Dalal · Chartered Accountant · ' + new Date().toLocaleString('en-IN'); b.font = { italic: true, size: 9, color: { argb: 'FF5D6B7A' } };
       var hr = ws.getRow(4);
       sh.cols.forEach(function (c, i) {
         var cell = hr.getCell(i + 1); cell.value = c.h; cell.font = { bold: true, color: { argb: 'FFFFFFFF' } };
@@ -116,7 +116,7 @@
       doc.setTextColor(127, 211, 214); doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.text('FINDEEPENDENCE', 28, 18);
       doc.setTextColor(255, 255, 255); doc.setFontSize(14); doc.text(title, 28, 36);
       doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(220, 230, 240);
-      doc.text('Created by CA Deep Dalal · Chartered Accountant · Fund Manager', W - 28, 18, { align: 'right' });
+      doc.text('Created by CA Deep Dalal · Chartered Accountant', W - 28, 18, { align: 'right' });
       doc.text(new Date().toLocaleString('en-IN'), W - 28, 32, { align: 'right' });
     }
     head();

@@ -6,7 +6,7 @@ FinDeependence brand from the "FinDeependence Studio" artifact
 
 - **Header:** navy band `#0E2740` with the round FinDeependence logo (`assets/logo_circle.png`
   in the Studio artifact) on a white circle with a teal ring; a small mono label "FinDeependence"
-  in `#7FD3D6`; byline "CA Deep Dalal · Chartered Accountant · Fund Manager".
+  in `#7FD3D6`; byline "CA Deep Dalal · Chartered Accountant".
 - **Colours (light):** bg `#F6F2E8`, surface `#FFFFFF`, ink `#14273D`, muted `#5D6B7A`,
   line `#E2DACA`, chip `#EAE3D2`, navy `#0E2740`, green `#3C9A08` (primary buttons and active tab),
   teal `#2C8F93`, pen blue `#1D5FA8`.

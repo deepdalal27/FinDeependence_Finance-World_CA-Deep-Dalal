@@ -1,6 +1,6 @@
 # FinDeependence Universe
 
-**Every IPO. Every rupee. One universe.** Six FinDeependence desks in one 3D web app, created by **CA Deep Dalal** (Chartered Accountant · Fund Manager).
+**Every IPO. Every rupee. One universe.** Six FinDeependence desks in one 3D web app, created by **CA Deep Dalal** (Chartered Accountant).
 
 **Open the app:** https://deepdalal27.github.io/FinDeependence_Finance-World_CA-Deep-Dalal/
 
