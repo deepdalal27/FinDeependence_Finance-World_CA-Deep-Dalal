@@ -54,7 +54,7 @@ The six old standalone sites stay open and free at their old addresses until you
 
 ## Data pipelines
 
-All scrapers now live in this repository and run on GitHub Actions. They have the same sources, schedules and steps as the original repositories:
+All scrapers now live in this repository and run on GitHub Actions. Apart from the live GMP, they have the same sources, schedules and steps as the original repositories:
 
 | Workflow | Schedule | Writes |
 |---|---|---|
@@ -63,10 +63,21 @@ All scrapers now live in this repository and run on GitHub Actions. They have th
 | `Data · Deal Desk IPOs & GMP` | every 30 min, 08:41–22:11 IST | `apps/deal-desk/site/ipos.json` |
 | `Data · Deal Desk history` | daily 19:07 IST, plus retries | `apps/deal-desk/site/history.json` |
 | `Data · Allotment Planner GMP` | every 10 min | `apps/max-profit/gmp.json` (if ipopremium's list endpoint fails, `gmp_from_qib.py` rebuilds it from the QIB desk feed) |
+| `Data · Live GMP` | about hourly 07:13–23:17 IST, and after every other data job | `apps/gmp/gmp-live.json` |
 | `Data · Rights Issues` | every 15 min in market hours, every 3 h otherwise | `rights-data` branch (single commit, so main never bloats) |
 | `Deploy FinDeependence Universe` | on every push to main and after every data job | GitHub Pages |
 
 `apps/max-profit/exchange.json` (NSE's maximum QIB bid) is still pushed from your own PC, because NSE blocks cloud servers. Run `powershell -ExecutionPolicy Bypass -File apps\max-profit\scripts\fetch_exchange.ps1` from a clone of this repo.
+
+### Live GMP
+
+GMP = unlisted price − upper price band. In December 2026 IPO Premium, Investorgain and IPO Watch stopped publishing it, so no desk depends on one site any more:
+
+- `apps/gmp/collect.py` reads every tracker in its `SOURCES` list and writes one figure per IPO, the weighted median, with the range and the trackers behind it. All desks show that figure through `apps/_universe/gmp-live.js`.
+- A tracker that is down, dated, frozen while others move, or 0 for every IPO gets no vote. "Not quoted" stays blank; it is never shown as ₹0.
+- The sites that stopped are still checked, so they count again if they resume. To add a tracker, add one line to `SOURCES`: any page with a table that has an IPO column and a GMP column works.
+- `robots.txt` is respected and a page that shows a bot check is skipped. If no tracker can be read, the last figures stay, with the time they were read, and the job shows as failed under Actions.
+- A GMP you typed yourself in a desk is never overwritten. The Deal Desk feed keeps the history, and the Predictor learns from it.
 
 ### One-time setup
 
@@ -87,6 +98,7 @@ assets/universe.css        design system (FinDeependence Studio tokens, glass, l
 assets/universe.js         data fusion across feeds, Command Center, routing, palette, tour
 assets/cosmos.js           3D scene (Three.js r160, vendored in assets/vendor/)
 apps/_universe/            embed.css + embed.js: brand palette and shell bridge for every desk
+apps/gmp/                  live GMP for every desk: collector, its data and tests
 apps/<desk>/               each original app, with its folder layout, tests and scrapers unchanged
 .github/workflows/         ported data pipelines + Pages deploy
 .github/scripts/commit-push.sh   commit-and-push with retry (data jobs run in parallel)
@@ -98,12 +110,14 @@ apps/<desk>/               each original app, with its folder layout, tests and 
 - IPO Tracker: licence gate removed (open access).
 - HNI Ledger: `site/accounts.js` pre-fills sample names ("Investor 01"…) on a first visit only. Real names stay in your browser. The userscript build matches the new address too.
 - Deal Desk: the raw-GitHub data fallback now points at this repository.
+- GMP on every desk now comes from `apps/gmp/gmp-live.json` (see [Live GMP](#live-gmp)) instead of each desk's own source.
 - `.gitignore` files were adjusted so the data files the pipelines write are tracked.
 
 ## Develop
 
 ```bash
 python3 -m http.server 8080        # then open http://localhost:8080
+cd apps/gmp && python3 -m unittest test_collect && node --test gmp-live.test.js
 cd apps/hni-ledger && npm test
 cd apps/deal-desk && npm ci && npm test
 cd apps/qib-desk && npm test && pip install -r requirements.txt && python -m pytest -q

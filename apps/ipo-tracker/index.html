@@ -485,20 +485,6 @@ function mapSubRow(r){ // CG report 21
     sizeCr:num(r['Total Issue Amount (Incl.Firm reservations) (Rs.cr.)'])
   };
 }
-function parseGmpText(txt){ // one ipowatch table line already split into cells
-  let gmp=num(txt.gmp), price=num(txt.price);
-  const em=String(txt.est||'').match(/₹?\s*([\d,]+)\s*\(([-\d.]+)%\)/);
-  let estPrice=em?num(em[1]):null, gainPct=em?+em[2]:null;
-  if(estPrice!=null&&gainPct!=null){
-    // Est cell is self-consistent (est = price × (1+gain%)) — derive price & GMP from it,
-    // which self-heals column misalignment on closed/listed rows.
-    const pr=Math.round(estPrice/(1+gainPct/100));
-    if(pr>0){price=pr; gmp=estPrice-pr;}
-  } else if(gmp!=null&&price!=null&&Math.abs(gmp)>=price){gmp=null;} // misparse guard
-  return {name:String(txt.name||'').trim(), gmp, price,
-    estPrice, gainPct,
-    pct:(gmp!=null&&price)?+(gmp/price*100).toFixed(2):null};
-}
 function parseDetailText(txt){ // CG detail page plain text → facts
   const o={};
   let m=txt.match(/price band[^₹]{0,60}₹\s*([\d,.]+)\s*to\s*₹\s*([\d,.]+)/i);
@@ -591,32 +577,6 @@ let IPOS=[];
 let view={tab:'open',cat:'all',q:''};
 let renderQueued=false;
 function queueRender(){if(renderQueued)return;renderQueued=true;setTimeout(()=>{renderQueued=false;render();},400);}
-
-function parseIpowatch(html){
-  try{
-    const doc=new DOMParser().parseFromString(html,'text/html');
-    const out=[];
-    doc.querySelectorAll('table').forEach(tb=>{
-      const head=(tb.rows[0]&&tb.rows[0].textContent||'').toLowerCase();
-      if(!/gmp/.test(head))return;
-      [...tb.rows].slice(1).forEach(row=>{
-        const c=[...row.cells].map(td=>td.textContent.trim());
-        if(c.length<4)return;
-        const rec=parseGmpText({name:c[0],gmp:c[1],price:c[3]!==undefined?c[3]:null,est:c[4]});
-        // some layouts: name|gmp|price|est
-        if(rec.price==null&&c[2]){const alt=parseGmpText({name:c[0],gmp:c[1],price:c[2],est:c[3]});if(alt.price!=null)Object.assign(rec,alt);}
-        // discovery extras: bid-window text, board, status — found by pattern, not position
-        c.forEach(cell=>{
-          if(!rec.dates&&/\d{1,2}\s*(?:[A-Za-z]{3,9})?\s*[-\u2013]\s*\d{1,2}\s*[A-Za-z]{3,9}/.test(cell))rec.dates=cell;
-          if(!rec.board&&/mainboard|sme/i.test(cell)&&cell.length<30)rec.board=cell;
-          if(!rec.statusTxt&&/upcoming|current|open|closed|listed/i.test(cell)&&cell.length<30)rec.statusTxt=cell;
-        });
-        if(rec.name&&rec.gmp!=null)out.push(rec);
-      });
-    });
-    return out;
-  }catch(e){return [];}
-}
 
 async function load(){
   const grid=document.getElementById('grid');
@@ -969,7 +929,7 @@ function openDetail(slug){
       <div class="fact"><div class="k">Issue Size</div><div class="v">${esc(p.size)}</div></div>
       <div class="fact"><div class="k">Face Value</div><div class="v">${det.face?'₹'+det.face:'—'}</div></div>
       <div class="fact"><div class="k">GMP* Now</div><div class="v">${p.gmp?`₹${p.gmp.val}${p.gmp.pct!=null?` (${p.gmp.pct}%)`:''}`:'—'}</div></div>
-      <div class="fact"><div class="k">Est. Listing</div><div class="v">${est?fmtINR(est):'—'}</div></div>
+      <div class="fact"><div class="k">Est. Listing</div><div class="v">${est?'₹'+(+est.toFixed(2)).toLocaleString('en-IN'):'—'}</div></div>
       ${p.apps?`<div class="fact"><div class="k">Applications</div><div class="v">${esc(p.apps)}</div></div>`:''}
     </div>
     <div class="dates" style="margin-top:10px"><span>Open<b>${dispDate(p.dOpen,p.open)}</b></span><span>Close<b>${dispDate(p.dClose,p.close)}</b></span><span>Allotment<b>${dispDate(p.dBoa,p.boa)}</b></span><span>Refunds<b>${dispDate(p.dRef,'')}</b></span><span>Listing<b>${dispDate(p.dList,p.listing)}</b></span></div>
@@ -988,7 +948,7 @@ function openDetail(slug){
     <div class="sect"><h3>GMP* Tracker</h3>
       <div class="trend">
         ${p.gmp?`<div class="tstep"><div class="k">GMP Now</div><div class="v">₹${p.gmp.val}</div></div>`:''}
-        ${est?`<div class="tstep"><div class="k">Est. Listing</div><div class="v">${fmtINR(est)}</div></div>`:''}
+        ${est?`<div class="tstep"><div class="k">Est. Listing</div><div class="v">₹${(+est.toFixed(2)).toLocaleString('en-IN')}</div></div>`:''}
         ${p.gmp&&p.gmp.pct!=null?`<div class="tstep"><div class="k">Implied Gain</div><div class="v">${p.gmp.pct}%</div></div>`:''}
       </div>
       <div style="margin-top:10px">${spark(hist,'g','₹')}</div>

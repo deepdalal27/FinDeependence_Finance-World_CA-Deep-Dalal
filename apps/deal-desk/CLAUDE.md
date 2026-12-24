@@ -13,5 +13,5 @@ Always brand as **FinDeependence**, with the round logo (`site/logo_circle.png`)
 ## Code map
 - `site/js/calc.js` — SEBI lot sizes, allotment probability, deal settlement maths (tested in `test/calc.test.js`).
 - `site/js/parse.js` — ipopremium.in list + IPO page parser (shared by app, bookmarklet and sync).
-- `site/js/merge.js` — merges IPO records from sources. `scripts/sync.js` + `src/sources.js` — GitHub Actions sync.
+- `site/js/merge.js` — merges IPO records from sources. GMP comes from `apps/gmp/gmp-live.json` (rank `live`), see the root CLAUDE.md. `scripts/sync.js` + `src/sources.js` — GitHub Actions sync.
 - Data (investors, PANs, deals) stays in the browser's localStorage; never commit it.

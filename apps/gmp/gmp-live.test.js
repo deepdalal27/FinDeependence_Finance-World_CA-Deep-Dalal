@@ -65,3 +65,18 @@ test('past IPOs get their GMP from our own record, so the Predictor keeps learni
   assert.equal(past[0].gmpFinal, 103);
   assert.equal(past[1].gmpFinal, undefined);
 });
+
+test('a stalled or missing repository copy falls back to the copy on the site', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const real = globalThis.fetch, asked = [];
+  t.after(() => { globalThis.fetch = real; });
+  const stall = (u, o) => new Promise((_, no) => o.signal.addEventListener('abort', () => no(new Error('aborted'))));
+  const ok = () => Promise.resolve({ ok: true, json: () => Promise.resolve(live) });
+  globalThis.fetch = (u, o) => { asked.push(u.split('?')[0]); return asked.length === 1 ? stall(u, o) : ok(); };
+  const got = G.load('../gmp/gmp-live.json');
+  t.mock.timers.tick(6000);
+  assert.equal(await got, live);
+  assert.equal(asked[1], '../gmp/gmp-live.json');
+  globalThis.fetch = () => Promise.resolve({ ok: false, status: 404 });
+  assert.equal(await G.load('x.json'), null);
+});

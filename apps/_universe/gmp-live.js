@@ -28,14 +28,16 @@
     return live && live.ipos ? match(live.ipos, name, price, function (e) { return e.name; }, function (e) { return e.price; }) : null;
   }
 
-  // The repository copy is the freshest; the copy published with the site is the fallback.
+  // The repository copy is the freshest; the copy published with the site is the fallback. Some networks block or stall
+  // GitHub's raw host, so it gets 6 seconds.
   function load(local) {
     var urls = [REPO, local], i = 0;
     function next() {
       if (i >= urls.length) return Promise.resolve(null);
-      return fetch(urls[i++] + '?t=' + Math.floor(Date.now() / 6e4), { cache: 'no-store' })
+      var stop = new AbortController(), timer = setTimeout(function () { stop.abort(); }, 6000);
+      return fetch(urls[i++] + '?t=' + Math.floor(Date.now() / 6e4), { cache: 'no-store', signal: stop.signal })
         .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-        .then(function (d) { return d && d.ipos ? d : next(); }).catch(next);
+        .then(function (d) { clearTimeout(timer); return d && d.ipos ? d : next(); }, function () { clearTimeout(timer); return next(); });
     }
     return next();
   }
