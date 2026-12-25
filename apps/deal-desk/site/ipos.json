@@ -1,6 +1,6 @@
 {
- "updatedAt": "2026-12-25T10:20:11.639Z",
- "checkedAt": "2026-12-25T10:20:11.639Z",
+ "updatedAt": "2026-12-25T17:23:32.810Z",
+ "checkedAt": "2026-12-25T17:23:32.810Z",
  "today": "2026-12-25",
  "notes": [
   "NSE: NSE unreachable: The operation was aborted due to timeout; The operation was aborted due to timeout",
@@ -26,7 +26,7 @@
    "name": "Transline Technologies",
    "exchange": "Mainboard",
    "type": "Mainboard",
-   "gmp": 18,
+   "gmp": 16,
    "priceHigh": 265,
    "gmpHistory": [
     {
@@ -44,6 +44,18 @@
     {
      "t": "2026-12-25 07:49",
      "g": 18
+    },
+    {
+     "t": "2026-12-25 11:02",
+     "g": 16
+    },
+    {
+     "t": "2026-12-25 11:25",
+     "g": 18
+    },
+    {
+     "t": "2026-12-25 11:51",
+     "g": 16
     }
    ],
    "updatedAt": "2026-12-21T10:25:03.916Z",
@@ -53,7 +65,7 @@
    "listingDate": "2027-01-04",
    "lotSize": 56,
    "issueSizeCr": 429.07,
-   "gmpNote": "6 trackers, ₹14 to ₹18 · 25 Dec, 3:47 pm"
+   "gmpNote": "6 trackers, ₹11 to ₹18 · 25 Dec, 10:46 pm"
   },
   {
    "id": "ipo-conceptia-technologies",
@@ -89,7 +101,7 @@
      "g": 50
     }
    ],
-   "gmpNote": "5 trackers, ₹20 to ₹50 · 25 Dec, 3:47 pm"
+   "gmpNote": "6 trackers, ₹20 to ₹50 · 25 Dec, 10:46 pm"
   },
   {
    "id": "ipo-oswal-cables",
@@ -118,7 +130,7 @@
    "allotmentDate": "2026-12-31",
    "listingDate": "2027-01-04",
    "updatedAt": "2026-12-22T10:03:06.832Z",
-   "gmp": 6,
+   "gmp": 5.47,
    "gmpHistory": [
     {
      "t": "2026-12-24 10:27",
@@ -135,9 +147,13 @@
     {
      "t": "2026-12-25 08:18",
      "g": 6
+    },
+    {
+     "t": "2026-12-25 12:34",
+     "g": 5.47
     }
    ],
-   "gmpNote": "3 trackers, ₹1.75 to ₹7 · 25 Dec, 3:47 pm"
+   "gmpNote": "4 trackers, ₹1.75 to ₹8 · 25 Dec, 10:46 pm"
   },
   {
    "id": "ipo-shriram-food-industry",
@@ -173,7 +189,7 @@
      "g": 0
     }
    ],
-   "gmpNote": "5 trackers · 25 Dec, 3:47 pm"
+   "gmpNote": "5 trackers · 25 Dec, 10:46 pm"
   },
   {
    "id": "ipo-utazzo-services",
@@ -209,7 +225,7 @@
      "g": 0
     }
    ],
-   "gmpNote": "2 trackers · 25 Dec, 3:47 pm"
+   "gmpNote": "2 trackers · 25 Dec, 10:46 pm"
   },
   {
    "id": "ipo-supreet-chemicals",
@@ -269,9 +285,17 @@
     {
      "t": "2026-12-25 08:18",
      "g": 6
+    },
+    {
+     "t": "2026-12-25 12:34",
+     "g": 7
+    },
+    {
+     "t": "2026-12-25 14:06",
+     "g": 6
     }
    ],
-   "gmpNote": "5 trackers, ₹4 to ₹15 · 25 Dec, 3:47 pm"
+   "gmpNote": "5 trackers, ₹5 to ₹15 · 25 Dec, 10:46 pm"
   },
   {
    "id": "ipo-krishna-buildspace",
@@ -302,7 +326,7 @@
    "lotSize": 110,
    "issueSizeCr": 134.64,
    "subTotal": 6.52,
-   "gmp": 3.5,
+   "gmp": 3,
    "gmpHistory": [
     {
      "t": "2026-12-24 10:27",
@@ -323,9 +347,21 @@
     {
      "t": "2026-12-25 07:49",
      "g": 3.5
+    },
+    {
+     "t": "2026-12-25 11:02",
+     "g": 3
+    },
+    {
+     "t": "2026-12-25 11:25",
+     "g": 3.5
+    },
+    {
+     "t": "2026-12-25 12:34",
+     "g": 3
     }
    ],
-   "gmpNote": "5 trackers, ₹2 to ₹10 · 25 Dec, 3:47 pm"
+   "gmpNote": "5 trackers, ₹2 to ₹10 · 25 Dec, 10:46 pm"
   },
   {
    "id": "ipo-sagar-defence-engineering",
@@ -382,12 +418,20 @@
     {
      "t": "2026-12-25 07:49",
      "g": 0.45
+    },
+    {
+     "t": "2026-12-25 12:34",
+     "g": 0.5
+    },
+    {
+     "t": "2026-12-25 14:06",
+     "g": 0.45
     }
    ],
    "updatedAt": "2026-12-24T17:15:57.207Z",
    "lotSize": 153,
    "subTotal": 1.84,
-   "gmpNote": "5 trackers, ₹0.4 to ₹1 · 25 Dec, 3:47 pm"
+   "gmpNote": "5 trackers, ₹0.4 to ₹1 · 25 Dec, 10:46 pm"
   },
   {
    "id": "ipo-maharaja-polyfab",
@@ -425,7 +469,7 @@
      "g": 0
     }
    ],
-   "gmpNote": "4 trackers · 25 Dec, 3:47 pm"
+   "gmpNote": "4 trackers · 25 Dec, 10:46 pm"
   },
   {
    "id": "ipo-neptune-holidays",
@@ -463,7 +507,7 @@
      "g": 0
     }
    ],
-   "gmpNote": "4 trackers · 25 Dec, 3:47 pm"
+   "gmpNote": "4 trackers · 25 Dec, 10:46 pm"
   },
   {
    "id": "ipo-ecofuel-systems",
@@ -501,7 +545,7 @@
      "g": 12
     }
    ],
-   "gmpNote": "4 trackers, ₹12 to ₹17 · 25 Dec, 3:47 pm"
+   "gmpNote": "4 trackers, ₹12 to ₹17 · 25 Dec, 10:46 pm"
   },
   {
    "id": "ipo-anjali-labtech",
@@ -529,7 +573,7 @@
    "allotmentDate": "2026-12-23",
    "listingDate": "2026-12-28",
    "updatedAt": "2026-12-22T17:30:58.000Z",
-   "gmp": 271,
+   "gmp": 266,
    "priceHigh": 539,
    "gmpHistory": [
     {
@@ -555,11 +599,23 @@
     {
      "t": "2026-12-25 07:49",
      "g": 271
+    },
+    {
+     "t": "2026-12-25 11:02",
+     "g": 266
+    },
+    {
+     "t": "2026-12-25 11:25",
+     "g": 271
+    },
+    {
+     "t": "2026-12-25 11:51",
+     "g": 266
     }
    ],
    "lotSize": 27,
    "subTotal": 108.72,
-   "gmpNote": "5 trackers, ₹258 to ₹271 · 25 Dec, 3:47 pm"
+   "gmpNote": "5 trackers, ₹258 to ₹271 · 25 Dec, 10:46 pm"
   },
   {
    "id": "ipo-ndr-invit-trust-invit",
@@ -597,7 +653,7 @@
      "g": 0
     }
    ],
-   "gmpNote": "3 trackers · 25 Dec, 3:47 pm"
+   "gmpNote": "3 trackers · 25 Dec, 10:46 pm"
   },
   {
    "id": "ipo-apar-advertisers",
@@ -635,7 +691,7 @@
      "g": 0
     }
    ],
-   "gmpNote": "5 trackers · 25 Dec, 3:47 pm"
+   "gmpNote": "5 trackers · 25 Dec, 10:46 pm"
   },
   {
    "id": "ipo-appl-containers",
