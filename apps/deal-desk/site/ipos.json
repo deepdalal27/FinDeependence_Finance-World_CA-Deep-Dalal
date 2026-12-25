@@ -1,7 +1,7 @@
 {
- "updatedAt": "2026-12-24T17:15:57.207Z",
- "checkedAt": "2026-12-24T17:15:57.207Z",
- "today": "2026-12-24",
+ "updatedAt": "2026-12-25T10:20:11.639Z",
+ "checkedAt": "2026-12-25T10:20:11.639Z",
+ "today": "2026-12-25",
  "notes": [
   "NSE: NSE unreachable: The operation was aborted due to timeout; The operation was aborted due to timeout",
   "ipopremium list: bot check shown, skipped"
@@ -36,6 +36,14 @@
     {
      "t": "2026-12-24 10:27",
      "g": 18
+    },
+    {
+     "t": "2026-12-25 01:43",
+     "g": 14
+    },
+    {
+     "t": "2026-12-25 07:49",
+     "g": 18
     }
    ],
    "updatedAt": "2026-12-21T10:25:03.916Z",
@@ -45,7 +53,7 @@
    "listingDate": "2027-01-04",
    "lotSize": 56,
    "issueSizeCr": 429.07,
-   "gmpNote": "6 trackers, ₹14 to ₹18 · 24 Dec, 10:44 pm"
+   "gmpNote": "6 trackers, ₹14 to ₹18 · 25 Dec, 3:47 pm"
   },
   {
    "id": "ipo-conceptia-technologies",
@@ -81,7 +89,7 @@
      "g": 50
     }
    ],
-   "gmpNote": "4 trackers, ₹20 to ₹50 · 24 Dec, 10:44 pm"
+   "gmpNote": "5 trackers, ₹20 to ₹50 · 25 Dec, 3:47 pm"
   },
   {
    "id": "ipo-oswal-cables",
@@ -110,14 +118,26 @@
    "allotmentDate": "2026-12-31",
    "listingDate": "2027-01-04",
    "updatedAt": "2026-12-22T10:03:06.832Z",
-   "gmp": 0,
+   "gmp": 6,
    "gmpHistory": [
     {
      "t": "2026-12-24 10:27",
      "g": 0
+    },
+    {
+     "t": "2026-12-25 00:09",
+     "g": 6
+    },
+    {
+     "t": "2026-12-25 08:04",
+     "g": 1.75
+    },
+    {
+     "t": "2026-12-25 08:18",
+     "g": 6
     }
    ],
-   "gmpNote": "4 trackers, ₹0 to ₹6 · 24 Dec, 10:44 pm"
+   "gmpNote": "3 trackers, ₹1.75 to ₹7 · 25 Dec, 3:47 pm"
   },
   {
    "id": "ipo-shriram-food-industry",
@@ -153,7 +173,7 @@
      "g": 0
     }
    ],
-   "gmpNote": "5 trackers · 24 Dec, 10:44 pm"
+   "gmpNote": "5 trackers · 25 Dec, 3:47 pm"
   },
   {
    "id": "ipo-utazzo-services",
@@ -189,7 +209,7 @@
      "g": 0
     }
    ],
-   "gmpNote": "3 trackers · 24 Dec, 10:44 pm"
+   "gmpNote": "2 trackers · 25 Dec, 3:47 pm"
   },
   {
    "id": "ipo-supreet-chemicals",
@@ -220,14 +240,38 @@
    "priceHigh": 142,
    "lotSize": 105,
    "subTotal": 45.24,
-   "gmp": 5,
+   "gmp": 6,
    "gmpHistory": [
     {
      "t": "2026-12-24 10:27",
      "g": 5
+    },
+    {
+     "t": "2026-12-24 19:16",
+     "g": 7
+    },
+    {
+     "t": "2026-12-24 20:09",
+     "g": 5
+    },
+    {
+     "t": "2026-12-25 00:09",
+     "g": 7
+    },
+    {
+     "t": "2026-12-25 07:49",
+     "g": 6
+    },
+    {
+     "t": "2026-12-25 08:04",
+     "g": 5
+    },
+    {
+     "t": "2026-12-25 08:18",
+     "g": 6
     }
    ],
-   "gmpNote": "5 trackers, ₹4 to ₹15 · 24 Dec, 10:44 pm"
+   "gmpNote": "5 trackers, ₹4 to ₹15 · 25 Dec, 3:47 pm"
   },
   {
    "id": "ipo-krishna-buildspace",
@@ -263,9 +307,25 @@
     {
      "t": "2026-12-24 10:27",
      "g": 3.5
+    },
+    {
+     "t": "2026-12-24 19:16",
+     "g": 4.5
+    },
+    {
+     "t": "2026-12-24 20:09",
+     "g": 3.5
+    },
+    {
+     "t": "2026-12-25 01:43",
+     "g": 4.5
+    },
+    {
+     "t": "2026-12-25 07:49",
+     "g": 3.5
     }
    ],
-   "gmpNote": "5 trackers, ₹2 to ₹10 · 24 Dec, 10:44 pm"
+   "gmpNote": "5 trackers, ₹2 to ₹10 · 25 Dec, 3:47 pm"
   },
   {
    "id": "ipo-sagar-defence-engineering",
@@ -287,7 +347,7 @@
    "name": "Sagar Defence Engineering",
    "exchange": "Mainboard",
    "type": "Mainboard",
-   "gmp": 0.5,
+   "gmp": 0.45,
    "priceHigh": 98,
    "issueSizeCr": 3409.29,
    "openDate": "2026-12-22",
@@ -302,12 +362,32 @@
     {
      "t": "2026-12-24 10:27",
      "g": 0.5
+    },
+    {
+     "t": "2026-12-24 19:16",
+     "g": 1
+    },
+    {
+     "t": "2026-12-24 20:09",
+     "g": 0.5
+    },
+    {
+     "t": "2026-12-25 00:09",
+     "g": 0.45
+    },
+    {
+     "t": "2026-12-25 01:43",
+     "g": 1
+    },
+    {
+     "t": "2026-12-25 07:49",
+     "g": 0.45
     }
    ],
    "updatedAt": "2026-12-24T17:15:57.207Z",
    "lotSize": 153,
    "subTotal": 1.84,
-   "gmpNote": "5 trackers, ₹0.4 to ₹1 · 24 Dec, 10:44 pm"
+   "gmpNote": "5 trackers, ₹0.4 to ₹1 · 25 Dec, 3:47 pm"
   },
   {
    "id": "ipo-maharaja-polyfab",
@@ -345,7 +425,7 @@
      "g": 0
     }
    ],
-   "gmpNote": "4 trackers · 24 Dec, 10:44 pm"
+   "gmpNote": "4 trackers · 25 Dec, 3:47 pm"
   },
   {
    "id": "ipo-neptune-holidays",
@@ -383,7 +463,7 @@
      "g": 0
     }
    ],
-   "gmpNote": "4 trackers · 24 Dec, 10:44 pm"
+   "gmpNote": "4 trackers · 25 Dec, 3:47 pm"
   },
   {
    "id": "ipo-ecofuel-systems",
@@ -421,7 +501,7 @@
      "g": 12
     }
    ],
-   "gmpNote": "4 trackers, ₹12 to ₹17 · 24 Dec, 10:44 pm"
+   "gmpNote": "4 trackers, ₹12 to ₹17 · 25 Dec, 3:47 pm"
   },
   {
    "id": "ipo-anjali-labtech",
@@ -467,11 +547,19 @@
     {
      "t": "2026-12-24 10:27",
      "g": 271
+    },
+    {
+     "t": "2026-12-25 01:43",
+     "g": 270
+    },
+    {
+     "t": "2026-12-25 07:49",
+     "g": 271
     }
    ],
    "lotSize": 27,
    "subTotal": 108.72,
-   "gmpNote": "5 trackers, ₹258 to ₹271 · 24 Dec, 10:44 pm"
+   "gmpNote": "5 trackers, ₹258 to ₹271 · 25 Dec, 3:47 pm"
   },
   {
    "id": "ipo-ndr-invit-trust-invit",
@@ -509,7 +597,7 @@
      "g": 0
     }
    ],
-   "gmpNote": "3 trackers · 24 Dec, 10:44 pm"
+   "gmpNote": "3 trackers · 25 Dec, 3:47 pm"
   },
   {
    "id": "ipo-apar-advertisers",
@@ -547,7 +635,7 @@
      "g": 0
     }
    ],
-   "gmpNote": "5 trackers · 24 Dec, 10:44 pm"
+   "gmpNote": "5 trackers · 25 Dec, 3:47 pm"
   },
   {
    "id": "ipo-appl-containers",
